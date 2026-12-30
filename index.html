@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Portfólio de Lucas Medeiros, desenvolvedor Full Stack especializado em dados, web e IA." />
   <meta name="author" content="Lucas Medeiros" />
-  <meta name="theme-color" content="#1f4a40" />
+  <meta name="theme-color" content="#1d100a" />
   <meta property="og:title" content="Lucas Medeiros | Desenvolvedor Full Stack" />
   <meta property="og:description" content="Portfólio interativo — uma jornada contada em código." />
   <meta property="og:type" content="website" />
@@ -13,36 +13,36 @@
   <title>Lucas Medeiros | Desenvolvedor Full Stack</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Alegreya+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600&family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 </head>
 <body>
 
-  <!-- CAPA: capa de tecido + projetos em destaque -->
+  <!-- CENA: a mesa e a vela, sempre ao fundo -->
+  <div class="table" aria-hidden="true">
+    <div class="candle">
+      <div class="candle-shadow"></div>
+      <div class="candle-dish"></div>
+      <div class="candle-wax"></div>
+      <div class="candle-flame"></div>
+    </div>
+    <div class="candle-light"></div>
+  </div>
+
+  <!-- LIVRO FECHADO -->
   <main class="landing" id="landing">
-    <div class="book">
-      <header class="cover">
-        <h1>Crônicas de um Desenvolvedor</h1>
-        <p class="cover-author">Lucas Medeiros</p>
-        <svg class="cover-emblem" viewBox="0 0 170 142" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-          <path d="M85 26V80M25 80V56H145V80M25 104V120M145 104V120"/>
-          <rect x="67" y="2" width="36" height="24"/>
-          <rect x="7" y="80" width="36" height="24"/>
-          <rect x="67" y="80" width="36" height="24" fill="currentColor"/>
-          <rect x="127" y="80" width="36" height="24"/>
-          <circle cx="25" cy="128" r="8"/><circle cx="145" cy="128" r="8"/>
-        </svg>
-        <div class="cover-actions">
-          <button type="button" class="btn btn-solid" id="openBtn">Abrir o livro</button>
-          <button type="button" class="btn" id="quickBtn">Versão rápida</button>
+    <div class="tome" id="tome">
+      <div class="tome-leaf"></div>
+      <div class="tome-cover">
+        <div class="tome-frame">
+          <h1>Crônicas de um Desenvolvedor</h1>
         </div>
-      </header>
-      <section class="front-page" aria-labelledby="highlightsTitle">
-        <h2 id="highlightsTitle">As grandes missões</h2>
-        <div class="highlights" id="highlights"></div>
-      </section>
-      <nav class="tabs" id="landingTabs" aria-label="Capítulos"></nav>
+      </div>
+    </div>
+    <div class="landing-actions">
+      <button type="button" class="btn btn-solid" id="openBtn">Abrir o livro</button>
+      <button type="button" class="btn" id="quickBtn">Versão rápida</button>
     </div>
   </main>
 
