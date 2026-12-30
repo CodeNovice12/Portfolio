@@ -15,8 +15,6 @@ export const test = base.extend<{ problems: string[] }>({
       const problems: string[] = [];
       page.on('pageerror', e => problems.push(`erro: ${e.message}`));
       page.on('response', r => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`));
-      await page.route('**/cdn.jsdelivr.net/**', r =>
-        r.fulfill({ path: 'node_modules/page-flip/dist/js/page-flip.browser.js' }));
       await use(problems);
       expect(problems).toEqual([]);
     },
@@ -28,14 +26,14 @@ export const test = base.extend<{ problems: string[] }>({
 export class Book {
   constructor(readonly page: Page) {}
 
-  cover = this.page.getByRole('button', { name: 'Abrir o livro' });
-  quick = this.page.getByRole('button', { name: 'Versão rápida' });
-  next = this.page.getByRole('button', { name: 'Próxima página' });
-  previous = this.page.getByRole('button', { name: 'Página anterior' });
-  close = this.page.getByRole('button', { name: 'Fechar o livro' });
-  reader = this.page.locator('#reader');
-  landing = this.page.locator('#landing');
-  status = this.page.locator('#pageStatus');
+  get cover() { return this.page.getByRole('button', { name: 'Abrir o livro' }); }
+  get quick() { return this.page.getByRole('button', { name: 'Versão rápida' }); }
+  get next() { return this.page.getByRole('button', { name: 'Próxima página' }); }
+  get previous() { return this.page.getByRole('button', { name: 'Página anterior' }); }
+  get close() { return this.page.getByRole('button', { name: 'Fechar o livro' }); }
+  get reader() { return this.page.locator('#reader'); }
+  get landing() { return this.page.locator('#landing'); }
+  get status() { return this.page.locator('#pageStatus'); }
 
   tab = (name: string) => this.page.getByRole('navigation').getByRole('button', { name, exact: true });
 

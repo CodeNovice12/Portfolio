@@ -1,0 +1,91 @@
+/* O livro aberto. .is-flip: vira página. .is-scroll: texto corrido. */
+
+/* Abas de capítulo */
+.tabs { position: absolute; left: calc(100% + 18px); top: 26px; z-index: -1; display: grid; gap: 6px; }
+.tabs button {
+  min-width: 36px;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, #3a1c0880, transparent 40%), var(--borda-folha);
+  box-shadow: 2px 3px 5px #000a;
+  font: 500 16px/1.4 var(--sans);
+  writing-mode: vertical-rl;
+}
+.tabs button:hover { background: var(--pergaminho); }
+.tabs button[aria-current] { background: var(--rubrica); color: #fff; }
+
+/* Leitura */
+.reader { position: relative; min-height: 100vh; }
+.is-flip { padding: 30px 78px 8px 158px; animation: surgir .35s ease-out; }
+@keyframes surgir { from { opacity: 0; } }
+.is-flip .reader-stage { position: relative; z-index: 0; margin: 0 auto; }
+.is-scroll .binding, .is-scroll .ribbon { display: none; }
+
+/* Encadernação: couro por baixo, maço de folhas grossas saindo dos dois lados */
+.binding, .binding::before { position: absolute; }
+.binding {
+  z-index: -2; inset: -13px -20px -19px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #0000 48%, #000c 50%, #0000 52%), linear-gradient(#0004, #0004), var(--tex-couro) center / cover;
+  box-shadow: inset 0 0 0 1px #000a, inset 0 2px 1px #ffffff26, 16px 30px 50px 10px #000d, 6px 8px 12px #000a;
+}
+.binding::before {
+  content: ''; inset: 9px 9px 10px;
+  background:
+    repeating-linear-gradient(0deg, #a5864f 0 1px, #ead8aa 1px 4px, #cbb077 4px 5px) 0 100% / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, #a5864f 0 1px, #ead8aa 1px 4px, #cbb077 4px 5px);
+  filter: url(#borda-irregular);
+}
+.ribbon { /* fita marcadora de couro */
+  position: absolute; z-index: 3; left: calc(50% + 22px); bottom: -22px;
+  width: 20px; height: 104px;
+  background: linear-gradient(90deg, #0008, #ffffff1f 35%, #0006), var(--tex-couro) 30% 30%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
+  pointer-events: none;
+}
+
+.is-flip .art { max-width: 17em; margin-bottom: .7em; }
+.is-flip .sheet { padding: 2em 3em 3em; font-size: var(--letra, 20px); } /* --letra: src/book/measures.ts */
+.is-flip .sheet--left {
+  background: linear-gradient(270deg, #3a1c0880, #3a1c0826 5%, transparent 14% 96%, #7a4d1d33), radial-gradient(ellipse at center, transparent 62%, #8a5a2230), var(--tex-papel);
+}
+.is-flip .sheet--right {
+  background: linear-gradient(90deg, #3a1c0880, #3a1c0826 5%, transparent 14% 96%, #7a4d1d33), radial-gradient(ellipse at center, transparent 62%, #8a5a2230), var(--tex-papel) 280px 200px;
+}
+.folio { display: none; }
+.is-flip .folio { display: block; position: absolute; left: 0; right: 0; bottom: 1.1em; text-align: center; font: 500 .85em/1 var(--versal); color: var(--tinta-leve); }
+
+.reader-bar { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px 20px; margin-top: 14px; font: 500 17px var(--sans); }
+.is-flip .reader-bar { color: #f3e3b8; }
+#pageStatus { min-width: 8em; text-align: center; }
+
+/* Texto corrido: celular e janelas pequenas */
+.is-scroll { padding: 0; background: var(--tex-papel) var(--pergaminho); }
+.is-scroll .tabs {
+  position: sticky; top: 0; left: auto; z-index: 1;
+  display: flex; gap: 4px; padding: 8px 12px;
+  overflow-x: auto;
+  background: linear-gradient(#0003, #0006), var(--tex-couro) center / cover var(--couro);
+}
+.is-scroll .tabs button {
+  flex: none; min-height: 44px; padding: 8px 12px;
+  border-radius: 3px; background: none; color: var(--ouro);
+  writing-mode: horizontal-tb;
+}
+.is-scroll .tabs button[aria-current] { background: var(--ouro); color: var(--couro-dk); }
+.is-scroll .tabs :focus-visible { outline-color: #fff; outline-offset: -3px; }
+.is-scroll .reader-stage { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.is-scroll .reader-book { max-width: 38em; margin: 0 auto; padding: 28px 24px 12px; }
+.is-scroll .sheet { scroll-margin-top: 76px; }
+.is-scroll .sheet--chapter:not(:first-child) { margin-top: 40px; padding-top: 32px; border-top: 1px solid #2a140840; }
+.is-scroll .reader-bar { position: sticky; bottom: 0; margin: 0; background: var(--pergaminho); border-top: 1px solid #2a140840; }
+.is-scroll #prevBtn, .is-scroll #nextBtn, .is-scroll #pageStatus { display: none; }
+
+@media (max-height: 700px) {
+  .tabs { top: 6px; gap: 4px; }
+  .is-flip .sheet { padding-top: 1.4em; line-height: 1.36; }
+  .is-flip .tabs button { padding-block: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .is-flip { animation: none; } }

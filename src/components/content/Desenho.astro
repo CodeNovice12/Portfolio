@@ -1,0 +1,20 @@
+---
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  nome: string;
+  /* Vazio quando o desenho só decora. */
+  descricao?: string;
+  width: number;
+  height: number;
+  class?: string;
+}
+
+const files = import.meta.glob<{ default: ImageMetadata }>('~/assets/ilustracoes/*.svg', { eager: true });
+
+const { nome, descricao = '', width, height, class: className } = Astro.props;
+const file = files[`/src/assets/ilustracoes/${nome}.svg`];
+if (!file) throw new Error(`Desenho não encontrado: src/assets/ilustracoes/${nome}.svg`);
+---
+
+<img class={className} src={file.default.src} alt={descricao} width={width} height={height} />

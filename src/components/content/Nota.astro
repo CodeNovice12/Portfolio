@@ -1,0 +1,17 @@
+---
+/* Título, ficha e texto: missões curtas, experiências e estudos. */
+interface Props {
+  titulo: string;
+  ficha: Record<string, string>;
+}
+
+const { titulo, ficha } = Astro.props;
+---
+
+<div class="note">
+  <h3>{titulo}</h3>
+  <dl>
+    {Object.entries(ficha).map(([rotulo, valor]) => <div><dt>{rotulo}</dt><dd>{valor}</dd></div>)}
+  </dl>
+  <slot />
+</div>

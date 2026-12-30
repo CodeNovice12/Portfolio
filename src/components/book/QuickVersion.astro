@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import { CONTACTS, RESUME_URL } from '~/config/site';
+import Links from '../content/Links.astro';
+
+const projects = (await getCollection('projetos'))
+  .flatMap(({ data }) => data.versaoRapida ? [{ ...data, ...data.versaoRapida }] : [])
+  .sort((a, b) => a.ordem - b.ordem);
+
+const contacts = [
+  ...(RESUME_URL ? [{ texto: 'Ver o currículo', url: RESUME_URL }] : []),
+  ...CONTACTS,
+];
+---
+
+<dialog class="quick" id="quickDialog" aria-labelledby="quickTitle">
+  <div class="quick-head">
+    <h2 id="quickTitle">Versão rápida</h2>
+    <button type="button" class="btn-plain" id="quickClose">Fechar</button>
+  </div>
+  {projects.map(({ nome, resumo, tecnologias, links }) => (
+    <div class="project">
+      <h3>{nome}</h3>
+      <p>{resumo}</p>
+      {tecnologias.length > 0 && <p class="tech">{tecnologias.join(', ')}</p>}
+      <Links links={links} />
+    </div>
+  ))}
+  <div class="quick-contact">
+    <h3>Contato</h3>
+    <Links links={contacts} />
+  </div>
+</dialog>

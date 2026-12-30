@@ -19,7 +19,8 @@ export default defineConfig({
   },
   snapshotPathTemplate: '{testDir}/referencias/{arg}{ext}',
   webServer: {
-    command: `python3 -m http.server ${PORT}`,
+    command: `npm run preview -- --port ${PORT}`,
+    // Testa o site pronto: rode "npm run build" antes.
     port: PORT,
     stderr: 'ignore',
     reuseExistingServer: !process.env.CI,

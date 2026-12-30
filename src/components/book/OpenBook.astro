@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import Citacao from '../content/Citacao.astro';
+import Contatos from '../content/Contatos.astro';
+import Estudo from '../content/Estudo.astro';
+import Experiencia from '../content/Experiencia.astro';
+import Fecho from '../content/Fecho.astro';
+import Pagina from '../content/Pagina.astro';
+import Projeto from '../content/Projeto.astro';
+
+/* O que os capítulos podem usar sem importar. */
+const components = { Citacao, Contatos, Estudo, Experiencia, Fecho, Pagina, Projeto };
+
+/* A ordem vem do número no nome do arquivo. */
+const entries = (await getCollection('capitulos')).sort((a, b) =>
+  a.id.localeCompare(b.id, 'pt-BR', { numeric: true }));
+const chapters = await Promise.all(entries.map(async entry => (await render(entry)).Content));
+const tabs = entries.flatMap(({ data }) => data.aba ?? []);
+---
+
+<!-- O texto já vem pronto no HTML. src/book decide se ele vira página ou texto corrido. -->
+<section class="reader is-scroll" id="reader" aria-label="Livro aberto" hidden>
+  <div class="reader-stage" id="stage">
+    <div class="binding" aria-hidden="true"></div>
+    <div class="reader-book" id="readerBook">
+      {chapters.map(Chapter => <Chapter components={components} />)}
+    </div>
+    <div class="ribbon" aria-hidden="true"></div>
+    <nav class="tabs" id="readerTabs" aria-label="Capítulos">
+      {tabs.map(tab => <button type="button">{tab}</button>)}
+    </nav>
+  </div>
+  <div class="reader-bar">
+    <button type="button" class="btn-plain" id="prevBtn">Página anterior</button>
+    <span id="pageStatus" aria-live="polite"></span>
+    <button type="button" class="btn-plain" id="nextBtn">Próxima página</button>
+    <button type="button" class="btn-plain" id="closeBtn">Fechar o livro</button>
+  </div>
+</section>
+
+<!-- Sem JavaScript, o livro inteiro aparece como texto. -->
+<noscript>
+  <style is:inline>
+    #reader[hidden] { display: block !important; }
+    .landing-actions, .tabs, .reader-bar { display: none !important; }
+  </style>
+</noscript>

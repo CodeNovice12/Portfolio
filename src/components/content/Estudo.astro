@@ -1,0 +1,15 @@
+---
+import { getEntry, render } from 'astro:content';
+import Nota from './Nota.astro';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const entry = await getEntry('estudos', id);
+if (!entry) throw new Error(`Arquivo não encontrado: src/content/estudos/${id}.md`);
+const { Content } = await render(entry);
+---
+
+<Nota {...entry.data}><Content /></Nota>
