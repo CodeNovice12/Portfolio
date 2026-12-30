@@ -10,7 +10,8 @@ Portfólio interativo criado em HTML, CSS e JavaScript.
 
 ## Funcionalidades
 
-- Livro interativo
+- Livro interativo (texto corrido no celular)
+- Versão rápida com projetos e contato
 - Navegação entre capítulos
 - Responsivo
 - História profissional

@@ -3,26 +3,67 @@
    -------------------------------------------------------------
    Cada item é UMA FACE de página do livro.
    Índice par = página esquerda · índice ímpar = página direita.
+   Mantenha um número par de páginas.
 
    Estrutura de cada página:
    {
      tag:    'cabeçalho do capítulo'  (opcional)
      title:  'título da página'       (opcional)
+     tab:    'nome da aba'            (opcional; cria uma aba que leva até aqui)
      blocks: [ ... ]                  (conteúdo em blocos)
    }
 
    Tipos de bloco:
    { type:'p',       text:'parágrafo' }
    { type:'list',    title:'Categoria', items:['a','b'] }
-   { type:'mission', title:'Nome', meta:[['Chave','Valor']], text:'descrição' }
+   { type:'mission', title:'Nome', meta:[['Chave','Valor']], text:'descrição',
+     links:[['Rótulo','https://...']] }  (links é opcional)
+   { type:'links',   items:[['Rótulo','https://...']] }
    { type:'quote',   text:'citação', author:'autor' }
    { type:'center',  title:'Título', sub:'subtítulo' }
    ============================================================= */
+
+/* Contatos: aparecem na Versão rápida e na última página. */
+const CONTACTS = [
+  ['GitHub', 'https://github.com/CodeNovice12'],
+];
+
+/* Link ou caminho do currículo. Vazio = o botão não aparece. */
+const RESUME_URL = '';
+
+/* Projetos ao lado da capa. Os com quick: true também entram na Versão rápida. */
+const HIGHLIGHTS = [
+  {
+    title: 'Plataforma de ingressos Verzel',
+    text: 'Várias pessoas disputam o mesmo assento e só uma compra. O ingresso sai com QR assinado, válido uma única vez.',
+    tech: 'FastAPI, React, TypeScript, PostgreSQL',
+    links: [['Ver o código', 'https://github.com/CodeNovice12/Verzel_project'], ['Abrir o site', 'https://verzel-project.vercel.app']],
+    quick: true,
+  },
+  {
+    title: 'Roteirizador logístico',
+    text: 'Lê locais, demandas e frota e devolve as rotas do dia, com custo, ocupação e o que não coube.',
+    tech: 'Python, testes automáticos e CI',
+    links: [['Ver o código', 'https://github.com/CodeNovice12/roteirizador-generico']],
+    quick: true,
+  },
+  {
+    title: 'Organograma interativo',
+    text: 'A hierarquia completa da empresa, com nós que se abrem ao clique e atualização por arquivo. Feito na Stellantis.',
+    tech: 'Python, Dash, Plotly, NetworkX',
+    quick: true,
+  },
+  {
+    title: 'Site da Nonna Eci',
+    text: 'Site para a confeitaria Nonna Eci.',
+  },
+];
+
 const PAGES_DATA = [
 
   /* ---------- PRÓLOGO ---------- */
   {
-    tag: '◆  Prólogo  ◆',
+    tag: 'Prólogo',
     title: 'Toda grande história começa antes da primeira página',
     blocks: [
       { type: 'p', text: 'Ela nasce em um momento simples: uma pergunta, uma curiosidade ou o desejo de compreender como as coisas funcionam. Foi assim que minha jornada pela tecnologia teve início.' },
@@ -40,7 +81,8 @@ const PAGES_DATA = [
 
   /* ---------- CAPÍTULO I — AS ORIGENS ---------- */
   {
-    tag: '◆  Capítulo I  ◆',
+    tag: 'Capítulo I',
+    tab: 'Origens',
     title: 'As Origens',
     blocks: [
       { type: 'p', text: 'Nem toda jornada nasce de um plano cuidadosamente traçado. Algumas começam em momentos de incerteza, quando a necessidade de encontrar um novo caminho se transforma em oportunidade.' },
@@ -61,7 +103,7 @@ const PAGES_DATA = [
   },
   {
     blocks: [
-      { type: 'p', text: 'Em outubro de 2025, comecei uma nova fase no Instituto Aquila, onde continuo expandindo meus conhecimentos em Python, análise de dados e desenvolvimento de soluções orientadas por informação.' },
+      { type: 'p', text: 'Em outubro de 2025, comecei uma nova fase no Instituto Aquila, trabalhando com Python, análise de dados e desenvolvimento de soluções orientadas por informação.' },
       { type: 'p', text: 'Cada experiência adicionou novas habilidades à minha trajetória, consolidando a convicção de que a tecnologia não é apenas uma profissão, mas uma jornada de aprendizado constante.' },
       { type: 'p', text: 'E assim, o que começou como uma busca por um novo caminho tornou-se uma paixão, uma carreira e a certeza de que ainda existem muitos capítulos a serem escritos.' },
     ],
@@ -69,17 +111,18 @@ const PAGES_DATA = [
 
   /* ---------- CAPÍTULO II — O ARSENAL ---------- */
   {
-    tag: '◆  Capítulo II  ◆',
+    tag: 'Capítulo II',
+    tab: 'Arsenal',
     title: 'O Arsenal do Desenvolvedor',
     blocks: [
       { type: 'p', text: 'Toda jornada exige ferramentas adequadas para enfrentar os desafios que surgem pelo caminho. Com o passar dos anos, fui reunindo conhecimentos que hoje compõem meu arsenal profissional.' },
-      { type: 'list', title: 'Linguagens Dominadas', items: ['Python', 'SQL', 'JavaScript', 'PHP'] },
-      { type: 'list', title: 'Frameworks & Tecnologias', items: ['Laravel', 'Vue.js', 'Dash', 'Plotly'] },
+      { type: 'list', title: 'Linguagens', items: ['Python', 'SQL', 'JavaScript', 'TypeScript', 'PHP'] },
+      { type: 'list', title: 'Frameworks & Tecnologias', items: ['FastAPI', 'React', 'Laravel', 'Vue.js', 'Dash', 'Plotly', 'PostgreSQL'] },
     ],
   },
   {
     blocks: [
-      { type: 'list', title: 'Ciência de Dados', items: ['Análise Exploratória', 'Dashboards & BI', 'Visualização de Dados', 'BigQuery · Power BI'] },
+      { type: 'list', title: 'Ciência de Dados', items: ['Análise Exploratória', 'Dashboards & BI', 'Visualização de Dados', 'BigQuery'] },
       { type: 'list', title: 'Ferramentas de Desenvolvimento', items: ['Git · GitHub', 'VS Code', 'APIs REST'] },
       { type: 'list', title: 'Novas Fronteiras', items: ['IA Generativa', 'Automações', 'Machine Learning', 'Desenvolvimento orientado por dados'] },
     ],
@@ -87,7 +130,8 @@ const PAGES_DATA = [
 
   /* ---------- CAPÍTULO III — AS GRANDES MISSÕES ---------- */
   {
-    tag: '◆  Capítulo III  ◆',
+    tag: 'Capítulo III',
+    tab: 'Missões',
     title: 'As Grandes Missões',
     blocks: [
       { type: 'p', text: 'O conhecimento só ganha verdadeiro significado quando colocado em prática. Cada projeto tornou-se um campo de experimentação e uma oportunidade de enfrentar desafios reais.' },
@@ -109,28 +153,51 @@ const PAGES_DATA = [
   {
     blocks: [
       { type: 'mission', title: 'Missão VI — O Guardião das Identidades', meta: [['Categoria', 'Back-End']], text: 'Aplicação em PHP para cadastro e validação de CPFs, com persistência de dados, verificação de consistência e interface funcional.' },
+    ],
+  },
+  {
+    blocks: [
+      { type: 'mission', title: 'Missão VII — O Assento Disputado', meta: [['Projeto', 'Plataforma de ingressos, desafio Elite Dev 2026 da Verzel'], ['Tecnologias', 'FastAPI, React, TypeScript, PostgreSQL']], text: 'Organizadores publicam eventos, clientes compram lugares e a portaria valida o ingresso. Se várias pessoas disputam o mesmo assento, só uma consegue. O ingresso sai com QR assinado e vale uma única entrada.', links: [['Ver o código', 'https://github.com/CodeNovice12/Verzel_project'], ['Abrir o site', 'https://verzel-project.vercel.app']] },
+    ],
+  },
+  {
+    blocks: [
+      { type: 'mission', title: 'Missão VIII — As Rotas do Dia', meta: [['Projeto', 'Roteirizador genérico'], ['Tecnologias', 'Python, testes automáticos e CI']], text: 'Lê locais, demandas e frota em CSV ou Excel e devolve as rotas de entrega, com custo, ocupação e a lista do que não coube. Também compara cenários, como perder dois caminhões. Os dados de exemplo são fictícios.', links: [['Ver o código', 'https://github.com/CodeNovice12/roteirizador-generico']] },
+    ],
+  },
+  {
+    blocks: [
+      { type: 'mission', title: 'Missão IX — Os Doces da Nonna', meta: [['Projeto', 'Site da Nonna Eci']], text: 'Site para a confeitaria Nonna Eci.' },
+      { type: 'mission', title: 'Missão X — As Contas que se Montam', meta: [['Projeto', 'DRE automática']], text: 'Demonstração do resultado (DRE) montada de forma automática.' },
       { type: 'p', text: 'Cada missão concluída representa mais do que um projeto entregue. São registros de uma jornada marcada por aprendizado contínuo, adaptação e curiosidade constante.' },
     ],
   },
   {
-    tag: '◆  Missões em Curso  ◆',
+    tag: 'Missões em Curso',
+    tab: 'Em curso',
     title: 'Novas Expedições',
     blocks: [
       { type: 'p', text: 'Algumas jornadas já foram concluídas, outras estão apenas começando. Afinal, a tecnologia está em constante transformação, e novos caminhos surgem a cada descoberta.' },
-      { type: 'mission', title: 'Missão VII — Os Salões dos Dados Interativos', meta: [['Estado', 'Em desenvolvimento'], ['Início', 'Agosto de 2026']], text: 'Dashboards modernos com Streamlit, unindo análise de dados, interatividade e acessibilidade em aplicações visuais intuitivas.' },
+      { type: 'mission', title: 'Missão XI — O Radar de Carteira', meta: [['Estado', 'Em desenvolvimento']], text: 'Radar de carteira, ainda em construção.' },
     ],
   },
   {
     blocks: [
-      { type: 'mission', title: 'Missão VIII — As Crônicas Artificiais', meta: [['Estado', 'Em planejamento']], text: 'Estudos em IA Generativa: LLMs, Prompt Engineering, agentes inteligentes e aplicações corporativas.' },
-      { type: 'mission', title: 'Missão IX — O Grimório das Automações', meta: [['Estado', 'Primeiras páginas']], text: 'Automação de fluxos de trabalho com ferramentas de IA, assistentes personalizados e sistemas orientados por contexto.' },
+      { type: 'mission', title: 'Missão XII — Os Salões dos Dados Interativos', meta: [['Estado', 'Em curso'], ['Início', 'Agosto de 2026']], text: 'Dashboards com Streamlit, unindo análise de dados e interatividade em aplicações visuais intuitivas.' },
+      { type: 'mission', title: 'Missão XIII — As Crônicas Artificiais', meta: [['Estado', 'Em curso']], text: 'Já chamo API de LLM nos meus códigos e desenvolvo com o Claude Code. Na plataforma da Verzel, usei o Claude como mentor técnico e registrei como a IA participou do projeto.', links: [['Ler o registro', 'https://github.com/CodeNovice12/Verzel_project/blob/main/IA.md']] },
+    ],
+  },
+  {
+    blocks: [
+      { type: 'mission', title: 'Missão XIV — O Grimório das Automações', meta: [['Estado', 'Primeiras páginas']], text: 'Automação de fluxos de trabalho com ferramentas de IA, assistentes personalizados e sistemas orientados por contexto.' },
       { type: 'p', text: 'São as páginas ainda em branco que despertam maior curiosidade. Talvez sejam elas que reservem as histórias mais interessantes desta aventura.' },
     ],
   },
 
   /* ---------- CAPÍTULO IV — GUILDAS E ALIANÇAS ---------- */
   {
-    tag: '◆  Capítulo IV  ◆',
+    tag: 'Capítulo IV',
+    tab: 'Guildas',
     title: 'As Guildas e Alianças',
     blocks: [
       { type: 'p', text: 'Nenhuma grande jornada é construída em solidão. Cada organização representou uma etapa importante desta trajetória.' },
@@ -144,7 +211,7 @@ const PAGES_DATA = [
   },
   {
     blocks: [
-      { type: 'mission', title: 'A Guilda da Transformação — Instituto Aquila', meta: [['Período', 'Out 2025 — Presente']], text: 'O capítulo atual desta história. Aprofundamento em Python avançado, análise de dados, dashboards interativos, automação e inteligência artificial.' },
+      { type: 'mission', title: 'A Guilda da Transformação — Instituto Aquila', meta: [['Período', 'Out 2025 — Dez 2026']], text: 'Projetos para clientes com Python avançado, análise de dados, dashboards interativos, automação e inteligência artificial. Os nomes e os dados dos clientes ficam fora destas páginas.' },
       { type: 'p', text: 'Cada guilda trouxe ensinamentos diferentes. E todas fortaleceram uma convicção: a tecnologia é uma jornada contínua de aprendizado, descoberta e evolução.' },
     ],
   },
@@ -158,7 +225,8 @@ const PAGES_DATA = [
 
   /* ---------- CAPÍTULO V — PERGAMINHOS ---------- */
   {
-    tag: '◆  Capítulo V  ◆',
+    tag: 'Capítulo V',
+    tab: 'Estudos',
     title: 'Os Pergaminhos do Conhecimento',
     blocks: [
       { type: 'mission', title: 'A Academia das Ciências da Computação', meta: [['Instituição', 'Faculdade Descomplica'], ['Situação', 'Em andamento']], text: 'Desde 2022, construindo base sólida em desenvolvimento de software, análise de dados, IA e soluções digitais. A cada trimestre, novos certificados registram a evolução contínua.' },
@@ -175,7 +243,7 @@ const PAGES_DATA = [
 
   /* ---------- EPÍLOGO ---------- */
   {
-    tag: '◆  Epílogo  ◆',
+    tag: 'Epílogo',
     title: 'As Páginas Ainda em Branco',
     blocks: [
       { type: 'p', text: 'Chegar ao final de um livro costuma significar o encerramento de uma história. Mas algumas histórias não foram feitas para terminar. Foram feitas para continuar sendo escritas.' },
@@ -198,8 +266,10 @@ const PAGES_DATA = [
     ],
   },
   {
+    tab: 'Contato',
     blocks: [
-      { type: 'center', title: 'Crônicas de um Desenvolvedor', sub: 'Volume I — Em Construção' },
+      { type: 'center', title: 'Crônicas de um Desenvolvedor', sub: 'Volume I, em construção' },
+      { type: 'links', items: CONTACTS },
     ],
   },
 
