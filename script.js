@@ -6,12 +6,14 @@ const $ = id => document.getElementById(id);
 const els = {
   landing: $('landing'), reader: $('reader'), book: $('readerBook'),
   openBtn: $('openBtn'), closeBtn: $('closeBtn'), prevBtn: $('prevBtn'), nextBtn: $('nextBtn'),
-  status: $('pageStatus'), quick: $('quickDialog'),
+  status: $('pageStatus'), quick: $('quickDialog'), tome: $('tome'), stage: $('stage'),
 };
 
 const state = { isOpen: false, page: 0, pageFlip: null, opener: null, size: '' };
 
-const COVER_TURN = 850; // ms; igual à duração em .tome-cover no style.css
+/* Tempos da abertura (ms). O giro da capa e das folhas está em .is-opening, no style.css. */
+const OPENING = 1900;
+const FADE    = 350;
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,6 +58,18 @@ const BLOCK_RENDERERS = {
       ${linksHtml(b.links)}
     </div>`,
 
+  project: b => `
+    <div class="block-project">
+      <p class="project-label">${escapeHtml(b.label)}</p>
+      <h3>${escapeHtml(b.title)}</h3>
+      <div class="project-top">
+        <dl>${b.meta.map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
+        <img src="assets/ilustracoes/${escapeHtml(b.art)}.svg" alt="${escapeHtml(b.alt)}" width="300" height="210">
+      </div>
+      <p>${escapeHtml(b.text)}</p>
+      ${b.links ? `<div class="project-foot">${linksHtml(b.links)}<span class="seal" aria-hidden="true">&lt;/&gt;</span></div>` : ''}
+    </div>`,
+
   quote: b => `
     <blockquote class="block-quote">
       <p>&ldquo;${escapeHtml(b.text)}&rdquo;</p>
@@ -86,10 +100,12 @@ function createSheet(page, index) {
   if (page.tag || page.tab) el.classList.add('sheet--chapter');
   el.innerHTML = `
     <div class="sheet-inner">
+      ${page.art ? `<img class="art" src="assets/ilustracoes/${escapeHtml(page.art)}.svg" alt="" width="420" height="150">` : ''}
       ${page.tag ? `<p class="chapter-tag">${escapeHtml(page.tag)}</p>` : ''}
       ${page.title ? `<h2 class="page-title">${escapeHtml(page.title)}</h2>` : ''}
       ${page.blocks.map(renderBlock).join('')}
-    </div>`;
+    </div>
+    <span class="folio" aria-hidden="true">${index + 1}</span>`;
   return el;
 }
 
@@ -145,6 +161,16 @@ function showPosition(page) {
   els.nextBtn.disabled = page + 2 >= last;
 }
 
+/* Medidas do livro aberto. A abertura usa as mesmas, para a capa parar no lugar certo. */
+const GAP = { left: 158, right: 78, top: 30 }; // vela · abas · encadernação
+
+function spreadSize() {
+  const width  = Math.min(580, Math.floor((window.innerWidth - GAP.left - GAP.right) / 2));
+  const height = Math.min(700, window.innerHeight - 108);
+  const spine  = GAP.left + (window.innerWidth - GAP.left - GAP.right) / 2;
+  return { width, height, spine };
+}
+
 function destroyBook() {
   if (state.pageFlip) {
     state.pageFlip.destroy(); // remove o próprio elemento do DOM
@@ -160,7 +186,7 @@ function buildBook() {
   const flip = canFlip();
   els.reader.classList.toggle('is-flip', flip);
   els.reader.classList.toggle('is-scroll', !flip);
-  const stage = els.book.parentElement;
+  const stage = els.stage;
   const sheets = PAGES_DATA.map(createSheet);
 
   if (!flip) {
@@ -170,12 +196,10 @@ function buildBook() {
     return;
   }
 
-  // 150px à esquerda para a vela, 60px à direita para as abas
-  const width  = Math.min(580, Math.floor((window.innerWidth - 210) / 2));
-  const height = Math.min(700, window.innerHeight - 96);
+  const { width, height } = spreadSize();
   stage.style.width = `${width * 2}px`;
   // Página menor, letra menor: o texto ocupa sempre a mesma fração da folha.
-  const letra = 20 * Math.min(1, Math.sqrt((width * height) / (570 * 650)));
+  const letra = 20 * Math.min(1, Math.sqrt((width * height) / (570 * 700)));
   stage.style.setProperty('--letra', `${letra.toFixed(2)}px`);
 
   const host = document.createElement('div');
@@ -224,26 +248,55 @@ function turn(step) {
 
 const sizeKey = () => canFlip() ? `${window.innerWidth}x${window.innerHeight}` : 'texto';
 
-/* A capa gira antes de o livro aberto aparecer. */
-function openBook(page, opener) {
-  if (state.isOpen) return;
-  state.isOpen = true;
-  if (reduceMotion.matches || !canFlip()) {
-    showReader(page, opener);
-    return;
-  }
-  els.landing.classList.add('is-opening');
-  setTimeout(() => showReader(page, opener), COVER_TURN);
+/* Leva o livro fechado até a posição e o tamanho do livro aberto. */
+function aimTome() {
+  const { width, height, spine } = spreadSize();
+  const r = els.tome.getBoundingClientRect();
+  const set = (name, value) => els.tome.style.setProperty(name, value);
+  set('--dx', `${spine - r.left}px`);
+  set('--dy', `${GAP.top + height / 2 - (r.top + r.height / 2)}px`);
+  set('--sx', width / r.width);
+  set('--sy', height / r.height);
 }
 
-function showReader(page, opener) {
-  if (!state.isOpen) return;
-  els.landing.classList.remove('is-opening');
-  document.body.classList.add('is-reading');
+const animated = () => !reduceMotion.matches && canFlip();
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+function openBook(page, opener) {
+  if (state.isOpen) return;
+  clearTimers();
+  state.isOpen = true;
   state.page = page;
   state.opener = opener;
+  if (!animated()) {
+    showReader();
+    els.landing.hidden = true;
+    return;
+  }
+  els.landing.classList.remove('is-opening', 'is-still');
+  window.scrollTo(0, 0);
+  // mede o livro parado, mesmo que ele ainda esteja fechando
+  els.landing.classList.add('is-still');
+  aimTome();
+  els.tome.getBoundingClientRect();
+  els.landing.classList.remove('is-still');
+  els.landing.classList.add('is-opening');
+  document.body.classList.add('is-reading', 'is-turning');
+  later(finishOpening, OPENING);
+}
+
+function finishOpening() {
+  clearTimers();
+  document.body.classList.remove('is-turning');
+  showReader();
+  later(() => { els.landing.hidden = true; }, FADE);
+}
+
+function showReader() {
+  document.body.classList.add('is-reading');
   state.size = sizeKey();
-  els.landing.hidden = true;
   els.reader.hidden = false;
   buildBook();
   els.closeBtn.focus({ preventScroll: true });
@@ -251,13 +304,24 @@ function showReader(page, opener) {
 
 function closeBook() {
   if (!state.isOpen) return;
+  clearTimers();
+  const wasReading = !els.reader.hidden;
   state.isOpen = false;
-  els.landing.classList.remove('is-opening');
-  document.body.classList.remove('is-reading');
   destroyBook();
   els.reader.hidden = true;
   els.landing.hidden = false;
+  document.body.classList.remove('is-reading', 'is-turning');
   window.scrollTo(0, 0);
+  if (animated() && wasReading) {
+    // começa aberto e fecha: o mesmo movimento, ao contrário
+    els.landing.classList.remove('is-opening');
+    els.landing.classList.add('is-still');
+    aimTome();
+    els.landing.classList.add('is-opening');
+    els.tome.getBoundingClientRect();
+    els.landing.classList.remove('is-still');
+  }
+  els.landing.classList.remove('is-opening');
   state.opener?.focus();
 }
 
@@ -266,6 +330,10 @@ function closeBook() {
    ============================================= */
 els.openBtn.addEventListener('click', () => openBook(0, els.openBtn));
 els.closeBtn.addEventListener('click', closeBook);
+// clicar durante a abertura pula a animação
+els.landing.addEventListener('click', e => {
+  if (state.isOpen && els.reader.hidden && !e.target.closest('button')) finishOpening();
+});
 els.prevBtn.addEventListener('click', () => turn(-1));
 els.nextBtn.addEventListener('click', () => turn(1));
 
@@ -313,3 +381,13 @@ $('quickContact').innerHTML = linksHtml([
   ...CONTACTS,
 ]);
 buildTabs($('readerTabs'), goTo);
+
+/* Poeira na luz da vela: só no computador e com animações ligadas. */
+if (animated()) {
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 22; i++) {
+    const mote = document.createElement('i');
+    mote.style.cssText = `left:${rnd(-160, 420)}px;top:${rnd(-260, 160)}px;--x:${rnd(-70, 90)}px;--y:${rnd(-190, -60)}px;--s:${rnd(1.5, 3.5)}px;animation-duration:${rnd(9, 20)}s;animation-delay:${rnd(-20, 0)}s`;
+    $('dust').appendChild(mote);
+  }
+}
