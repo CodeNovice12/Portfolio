@@ -31,31 +31,24 @@ const CONTACTS = [
 /* Link ou caminho do currículo. Vazio = o botão não aparece. */
 const RESUME_URL = '';
 
-/* Projetos ao lado da capa. Os com quick: true também entram na Versão rápida. */
-const HIGHLIGHTS = [
+/* Projetos da Versão rápida. */
+const QUICK_PROJECTS = [
   {
     title: 'Plataforma de ingressos Verzel',
     text: 'Várias pessoas disputam o mesmo assento e só uma compra. O ingresso sai com QR assinado, válido uma única vez.',
     tech: 'FastAPI, React, TypeScript, PostgreSQL',
     links: [['Ver o código', 'https://github.com/CodeNovice12/Verzel_project'], ['Abrir o site', 'https://verzel-project.vercel.app']],
-    quick: true,
   },
   {
     title: 'Roteirizador logístico',
     text: 'Lê locais, demandas e frota e devolve as rotas do dia, com custo, ocupação e o que não coube.',
     tech: 'Python, testes automáticos e CI',
     links: [['Ver o código', 'https://github.com/CodeNovice12/roteirizador-generico']],
-    quick: true,
   },
   {
     title: 'Organograma interativo',
     text: 'A hierarquia completa da empresa, com nós que se abrem ao clique e atualização por arquivo. Feito na Stellantis.',
     tech: 'Python, Dash, Plotly, NetworkX',
-    quick: true,
-  },
-  {
-    title: 'Site da Nonna Eci',
-    text: 'Site para a confeitaria Nonna Eci.',
   },
 ];
 

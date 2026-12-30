@@ -2,18 +2,23 @@
    VARIÁVEIS
    ============================================= */
 :root {
-  --mesa:       #b9c4bd;
-  --papel:      #eef0e8;
-  --papel-aba:  #d8ddd2;
-  --tecido:     #1f4a40;
-  --lombada:    #16372f;
-  --latao:      #e2bf6a;
-  --tinta:      #17302b;
-  --tinta-leve: #4b655d;
-  --fita:       #a8322d;
+  --madeira:     #3a2011;
+  --couro:       #5b2c18;
+  --couro-dk:    #2c140a;
+  --pergaminho:  #ead9ae;
+  --borda-folha: #c9b27c;
+  --ouro:        #e3bd6c;
+  --tinta:       #2a1408;
+  --tinta-leve:  #67401c;
+  --rubrica:     #8f1d14;   /* vermelho dos manuscritos */
 
+  --gotica: 'Grenze Gotisch', 'Alegreya', serif;
   --serifa: 'Alegreya', Georgia, serif;
   --sans:   'Alegreya Sans', 'Segoe UI', sans-serif;
+
+  /* textura de fibra: madeira (alongada) e couro (granulada) */
+  --veio:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .03 0 0 0 0 .01 0 0 0 2.6 -1'/%3E%3C/filter%3E%3Crect width='900' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
+  --grao:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .03 0 0 0 0 .01 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,31 +26,99 @@
 
 body {
   min-height: 100vh;
-  background: var(--mesa);
+  background: #1d100a;
   color: var(--tinta);
   font: 400 18px/1.5 var(--serifa);
 }
 
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--fita); outline-offset: 3px; }
-.cover :focus-visible { outline-color: #fff; }
+:focus-visible { outline: 3px solid var(--rubrica); outline-offset: 3px; }
+.landing :focus-visible, .is-flip .reader-bar :focus-visible { outline-color: #fff; }
+
+/* =============================================
+   A MESA E A VELA
+   --vx/--vy: base da vela na tela
+   ============================================= */
+.table {
+  --vx: calc(50vw - 390px);
+  --vy: 66vh;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    var(--veio),
+    repeating-linear-gradient(0deg, #0009 0 3px, #ffffff0d 3px 5px, transparent 5px 190px),
+    var(--madeira);
+}
+.is-reading .table { --vx: 76px; --vy: 62vh; }
+
+.candle { position: absolute; left: var(--vx); top: var(--vy); z-index: 1; }
+.candle > * { position: absolute; }
+.candle-shadow {
+  left: -84px; top: -14px; width: 160px; height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000c, transparent);
+}
+.candle-dish {
+  left: -52px; top: -20px; width: 104px; height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 38%, #4b3010 0 34%, #b98a3c 40% 56%, #6e4a18 72%);
+  box-shadow: 0 5px 0 #3b2509;
+}
+.candle-wax {
+  left: -20px; bottom: 0; width: 40px; height: 150px;
+  border-radius: 20px / 7px;
+  background: linear-gradient(90deg, #b59a6b, #f6e8c4 38%, #ecd6a2 62%, #9c7c4a);
+}
+.candle-wax::before { /* poça de cera derretida */
+  content: '';
+  position: absolute; left: 0; top: 0; width: 40px; height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, #fff3c9, #f0cf86);
+}
+.candle-wax::after { /* pavio */
+  content: '';
+  position: absolute; left: 19px; top: -9px; width: 3px; height: 16px;
+  background: #2a1408;
+}
+.candle-flame {
+  left: -10px; bottom: 154px; width: 20px; height: 50px;
+  border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%;
+  background: radial-gradient(ellipse at 50% 78%, #fffbe6 0 22%, #ffd873 46%, #ff9a2e 78%, #e9641a);
+  box-shadow: 0 0 26px 8px #ffb347b0, 0 0 90px 34px #ff8a2a55;
+  transform-origin: 50% 100%;
+  animation: chama 2.8s ease-in-out infinite;
+}
+.candle-light { /* a sala escurece longe da chama */
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--vx) calc(var(--vy) - 180px),
+    #ffb04a3d 0, #ff9a3a1f 260px, #0000 480px, #0a0402a8 1000px, #0a0402d9 1500px);
+  animation: luz 2.8s ease-in-out infinite;
+}
+@keyframes chama {
+  0%, 100% { transform: none; }
+  25% { transform: scale(.95, 1.06) rotate(-1.5deg); }
+  55% { transform: scale(1.04, .95) rotate(1.5deg); }
+  78% { transform: scale(.97, 1.03) rotate(-.5deg); }
+}
+@keyframes luz { 0%, 100% { opacity: 1; } 55% { opacity: .93; } }
 
 /* =============================================
    BOTÕES E LINKS
    ============================================= */
 .btn {
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1.5px solid var(--latao);
+  min-height: 46px;
+  padding: 9px 20px;
+  border: 1.5px solid var(--ouro);
   border-radius: 3px;
-  background: none;
-  color: var(--latao);
-  font: 500 17px/1.3 var(--sans);
+  background: #1d100acc;
+  color: var(--ouro);
+  font: 500 18px/1.3 var(--sans);
   white-space: nowrap;
 }
-.btn:hover { background: #ffffff1a; }
-.btn-solid { background: var(--latao); color: var(--lombada); }
-.btn-solid:hover { background: #efd28a; }
+.btn:hover { background: #3a2011; }
+.btn-solid { background: var(--ouro); color: var(--couro-dk); }
+.btn-solid:hover { background: #f0d28d; }
 
 .btn-plain {
   min-height: 44px;
@@ -56,122 +129,153 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.btn-plain:disabled { opacity: .45; cursor: default; text-decoration: none; }
+.btn-plain:disabled { opacity: .5; cursor: default; text-decoration: none; }
 
 .links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 4px; }
 .links a {
   padding: 5px 0;
-  color: var(--fita);
+  color: var(--rubrica);
   font: 700 17px/1.4 var(--sans);
   text-underline-offset: 3px;
 }
 
 /* =============================================
-   CAPA
+   LIVRO FECHADO
    ============================================= */
-.landing { min-height: 100vh; display: grid; place-items: center; padding: 32px 60px; }
-
-.book {
+.landing {
   position: relative;
-  display: grid;
-  grid-template-columns: 390px 1fr;
-  width: 100%;
-  max-width: 1180px;
-  min-height: min(660px, calc(100vh - 64px));
-  box-shadow: 0 2px 0 #8d9a92, 0 24px 40px -18px #1f3b3488;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 34px;
+  padding: 28px 20px;
 }
+.landing-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
-.cover {
-  display: flex;
-  flex-direction: column;
-  padding: 48px 36px;
-  border-left: 22px solid var(--lombada);
-  background-color: var(--tecido);
-  /* trama do tecido */
-  background-image:
-    repeating-linear-gradient(0deg, #0001 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, #fff1 0 1px, transparent 1px 3px);
-  color: var(--latao);
+.tome {
+  --alt: min(590px, calc(100vh - 160px));
+  position: relative;
+  height: var(--alt);
+  width: calc(var(--alt) * .74);
+  perspective: 2200px;
+  transition: transform .85s ease-in-out;
 }
-.cover h1 { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
-.cover-author { margin-top: 18px; font-size: 21px; }
-.cover-emblem { width: 170px; margin: auto 0 32px; padding-top: 24px; box-sizing: content-box; }
-.cover-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
-.front-page { padding: 48px 56px 32px; background: var(--papel); }
-.front-page h2 { margin-bottom: 24px; font-size: 38px; line-height: 1.1; }
-.highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; }
-.project h3 { font-size: 23px; line-height: 1.2; }
-.project p { margin-top: 6px; }
-.project .tech { color: var(--tinta-leve); font: 500 16px/1.4 var(--sans); }
+.tome-leaf { /* miolo: folhas aparecendo à direita e embaixo */
+  position: absolute; inset: 6px -11px -13px 8px;
+  border-radius: 2px 5px 5px 4px;
+  background:
+    linear-gradient(var(--pergaminho), var(--pergaminho)) 0 0 / calc(100% - 10px) calc(100% - 12px) no-repeat,
+    repeating-linear-gradient(90deg, #a88f58 0 1px, #e2cf9f 1px 3px) 100% 0 / 10px 100% no-repeat,
+    repeating-linear-gradient(0deg, #a88f58 0 1px, #e2cf9f 1px 3px);
+  box-shadow: 0 0 0 3px var(--couro-dk), 22px 26px 44px 6px #000c, 8px 10px 12px #0009;
+}
+.tome-cover {
+  position: absolute; inset: 0;
+  padding: 26px 26px 26px 58px;
+  border-radius: 4px 7px 7px 4px;
+  background:
+    linear-gradient(90deg, #0008 0, #ffffff14 14px, #0000 26px, #0007 33px, #ffffff12 37px, #0000 44px),
+    radial-gradient(ellipse at 12% 45%, #c8703840, #0000 60%),
+    var(--grao),
+    linear-gradient(100deg, #743b20, var(--couro) 45%, #42200f);
+  box-shadow: inset 0 0 0 1px #0006, inset 0 0 50px #0007;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  transition: transform .85s ease-in;
+}
+.tome-frame { /* friso gravado no couro */
+  height: 100%;
+  display: grid; place-items: center;
+  padding: 0 14px;
+  border: 2px solid #2c140aa6;
+  box-shadow: 0 1px 0 #ffffff1f, inset 0 1px 0 #ffffff1f, inset 0 0 0 7px #0000, inset 0 0 0 8px #2c140a99;
+}
+.tome h1 {
+  color: var(--ouro);
+  font: 600 calc(var(--alt) * .088)/1.05 var(--gotica);
+  text-align: center;
+  text-shadow: 0 -1px 0 #0009, 0 1px 0 #ffffff26;
+}
+.is-opening .tome { transform: translateX(50%); }
+.is-opening .tome-cover { transform: rotateY(-100deg); }
+.is-opening .landing-actions { visibility: hidden; }
 
 /* =============================================
    ABAS DE CAPÍTULO
    ============================================= */
-.tabs { position: absolute; left: 100%; top: 36px; display: grid; gap: 6px; }
+.tabs { position: absolute; left: 100%; top: 30px; display: grid; gap: 6px; }
 .tabs button {
   min-width: 36px;
   padding: 12px 6px;
   border: 0;
   border-radius: 0 4px 4px 0;
-  background: var(--papel-aba);
+  background: var(--borda-folha);
   font: 500 16px/1.4 var(--sans);
   writing-mode: vertical-rl;
 }
-.tabs button:hover { background: var(--papel); }
-.tabs button[aria-current] { background: var(--fita); color: #fff; }
+.tabs button:hover { background: var(--pergaminho); }
+.tabs button[aria-current] { background: var(--rubrica); color: #fff; }
 
 /* =============================================
    LEITURA
    ============================================= */
-.reader { min-height: 100vh; padding: 20px 60px 10px; }
-.is-flip .reader-stage { position: relative; margin: 0 auto; box-shadow: 0 24px 40px -18px #1f3b3488; animation: abrir .45s ease-out; }
-@keyframes abrir { from { transform: scaleX(.5); opacity: 0; } }
+.reader { position: relative; min-height: 100vh; }
+.is-flip { padding: 20px 60px 10px 150px; }
+.is-flip .reader-stage { position: relative; margin: 0 auto; box-shadow: 0 0 0 7px var(--couro-dk), 0 9px 0 7px #1a0b05, 14px 30px 50px 10px #000c; animation: abrir .25s ease-out; }
+@keyframes abrir { from { opacity: 0; } }
 
-.sheet { background: var(--papel); }
-.is-flip .sheet { padding: 44px 48px 40px; font-size: 21px; }
-.is-flip .page-title { font-size: 38px; }
-.is-flip .block-mission h3, .is-flip .block-list h3 { font-size: 25px; }
-.is-flip .block-mission dl, .is-flip .block-list li, .is-flip .links a { font-size: 18px; }
-.is-flip .sheet--left  { background: linear-gradient(270deg, #17302b26, transparent 9%), var(--papel); }
-.is-flip .sheet--right { background: linear-gradient(90deg,  #17302b26, transparent 9%), var(--papel); }
+.sheet { background: var(--pergaminho); }
+.is-flip .sheet { padding: 2.1em 2.4em 1.6em; font-size: var(--letra, 20px); } /* --letra: script.js */
+.is-flip .page-title { font-size: 2.3em; }
+.is-flip .block-mission h3, .is-flip .block-list h3 { font-size: 1.25em; }
+.is-flip .block-mission dl, .is-flip .links a { font-size: .9em; }
+.is-flip .sheet--left  { background: linear-gradient(270deg, #3a1c0859, transparent 9%), var(--pergaminho); }
+.is-flip .sheet--right { background: linear-gradient(90deg,  #3a1c0859, transparent 9%), var(--pergaminho); }
 
-.reader-bar { display: flex; align-items: center; justify-content: center; gap: 8px 20px; margin-top: 12px; font: 500 17px var(--sans); }
+.reader-bar { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px 20px; margin-top: 14px; font: 500 17px var(--sans); }
+.is-flip .reader-bar { color: #f3e3b8; }
 #pageStatus { min-width: 8em; text-align: center; }
 
 /* Texto corrido: celular e janelas pequenas */
-.is-scroll { padding: 0; background: var(--papel); }
+.is-scroll { padding: 0; background: var(--pergaminho); }
 .is-scroll .tabs {
   position: sticky; top: 0; left: auto; z-index: 1;
   display: flex; gap: 4px; padding: 8px 12px;
   overflow-x: auto;
-  background: var(--tecido);
+  background: var(--couro);
 }
 .is-scroll .tabs button {
   flex: none; min-height: 44px; padding: 8px 12px;
-  border-radius: 3px; background: none; color: var(--latao);
+  border-radius: 3px; background: none; color: var(--ouro);
   writing-mode: horizontal-tb;
 }
-.is-scroll .tabs button[aria-current] { background: var(--latao); color: var(--lombada); }
+.is-scroll .tabs button[aria-current] { background: var(--ouro); color: var(--couro-dk); }
 .is-scroll .tabs :focus-visible { outline-color: #fff; outline-offset: -3px; }
 .is-scroll .reader-stage { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .is-scroll .reader-book { max-width: 38em; margin: 0 auto; padding: 28px 24px 12px; }
 .is-scroll .sheet { scroll-margin-top: 76px; }
-.is-scroll .sheet--chapter:not(:first-child) { margin-top: 40px; padding-top: 32px; border-top: 1px solid #17302b33; }
-.is-scroll .reader-bar { position: sticky; bottom: 0; margin: 0; background: var(--papel); border-top: 1px solid #17302b33; }
+.is-scroll .sheet--chapter:not(:first-child) { margin-top: 40px; padding-top: 32px; border-top: 1px solid #2a140840; }
+.is-scroll .reader-bar { position: sticky; bottom: 0; margin: 0; background: var(--pergaminho); border-top: 1px solid #2a140840; }
 .is-scroll #prevBtn, .is-scroll #nextBtn, .is-scroll #pageStatus { display: none; }
 
 /* =============================================
    BLOCOS DE CONTEÚDO
    ============================================= */
-.chapter-tag { color: var(--fita); font: 500 17px/1.3 var(--sans); }
-.page-title { margin-bottom: 18px; font-size: 32px; line-height: 1.1; }
+.chapter-tag { color: var(--rubrica); font: 500 17px/1.3 var(--sans); }
+.page-title { margin-bottom: 16px; font: 600 40px/1 var(--gotica); }
+/* capitular: a primeira letra do capítulo, como nos manuscritos */
+.page-title + .page-body::first-letter {
+  float: left;
+  padding: 3px 10px 0 0;
+  color: var(--rubrica);
+  font: 600 5.3em/.76 var(--gotica);
+}
 .page-body { margin-bottom: 14px; }
 
 .block-list { margin-bottom: 18px; }
 .block-list h3 { margin-bottom: 4px; font-size: 21px; line-height: 1.3; }
-.block-list ul { display: flex; flex-wrap: wrap; gap: 6px 8px; list-style: none; }
-.block-list li { padding: 2px 10px; border-radius: 3px; background: var(--papel-aba); font: 500 17px/1.5 var(--sans); }
+.block-list ul { list-style: none; }
+.block-list li { display: inline; }
+.block-list li:not(:last-child)::after { content: ', '; }
 
 .block-mission { margin-bottom: 22px; }
 .block-mission h3 { font-size: 22px; line-height: 1.2; }
@@ -183,7 +287,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .block-quote cite { display: block; margin-top: 8px; font: 500 17px var(--sans); }
 
 .block-center { padding-top: 24px; }
-.block-center h3 { font-size: 32px; line-height: 1.1; }
+.block-center h3 { font: 600 44px/1 var(--gotica); }
 .block-center p { margin: 8px 0 12px; }
 
 /* =============================================
@@ -196,41 +300,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: auto;
   padding: 24px 36px 28px;
   border: 0;
-  border-top: 10px solid var(--tecido);
-  background: var(--papel);
+  border-top: 10px solid var(--couro);
+  background: var(--pergaminho);
   color: var(--tinta);
   overflow-y: auto;
 }
-.quick::backdrop { background: #17302bb3; }
+.quick::backdrop { background: #0a0402b3; }
 .quick-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.quick-head h2 { font-size: 34px; line-height: 1.1; }
+.quick-head h2 { font: 600 42px/1 var(--gotica); }
 .quick .project { margin-bottom: 20px; }
-.quick-contact { padding-top: 14px; border-top: 1px solid #17302b33; }
+.project h3 { font-size: 23px; line-height: 1.2; }
+.project p { margin-top: 4px; }
+.project .tech { color: var(--tinta-leve); font: 500 16px/1.4 var(--sans); }
+.quick-contact { padding-top: 14px; border-top: 1px solid #2a140840; }
 .quick-contact h3 { font-size: 23px; }
 
 /* =============================================
    RESPONSIVO
    ============================================= */
-@media (max-width: 1080px) {
-  .book { grid-template-columns: 340px 1fr; }
-  .cover { padding-inline: 28px; }
-  .cover h1 { font-size: 40px; }
-  .front-page { padding-inline: 40px; }
-  .highlights { grid-template-columns: 1fr; gap: 22px; }
+@media (max-width: 960px) {
+  /* sem espaço ao lado: a vela fica atrás do livro, no alto */
+  .table, .is-reading .table { --vx: 50vw; --vy: 214px; }
+  .landing { justify-content: flex-start; padding-top: 226px; gap: 36px; }
+  .tome { --alt: max(300px, min(540px, calc(100vh - 350px), calc((100vw - 60px) / .74))); }
+  .tome-cover { padding: 16px 14px 16px 42px; }
+  .tome-frame { padding: 0; }
 }
 
-@media (max-width: 760px) {
-  body { background: var(--papel); }
-  .landing { display: block; padding: 0; }
-  .book { display: block; min-height: 0; box-shadow: none; }
-  .cover { min-height: 460px; padding: 36px 22px 28px; border-left-width: 14px; }
-  .cover h1 { font-size: clamp(34px, 11.5vw, 46px); }
-  .front-page { padding: 30px 24px; }
-  .front-page h2 { font-size: 32px; }
-  .landing .tabs { display: none; }
-  .quick { padding-inline: 22px; }
+@media (max-width: 760px) { .quick { padding-inline: 22px; } }
+
+@media (max-height: 700px) {
+  .tabs { top: 12px; gap: 4px; }
+  .is-flip .tabs button { padding-block: 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-flip .reader-stage { animation: none; }
+  .candle-flame, .candle-light, .is-flip .reader-stage { animation: none; }
 }

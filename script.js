@@ -11,6 +11,8 @@ const els = {
 
 const state = { isOpen: false, page: 0, pageFlip: null, opener: null, size: '' };
 
+const COVER_TURN = 850; // ms; igual à duração em .tome-cover no style.css
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /* Abas: páginas que têm "tab" em pages-data.js */
@@ -118,7 +120,7 @@ function buildTabs(nav, onPick) {
    de a biblioteca não carregar, usam texto corrido.
    ============================================= */
 const canFlip = () =>
-  window.innerWidth >= 1080 && window.innerHeight >= 680 &&
+  window.innerWidth >= 1240 && window.innerHeight >= 620 &&
   typeof St !== 'undefined' && !!St.PageFlip;
 
 function showPosition(page) {
@@ -168,9 +170,13 @@ function buildBook() {
     return;
   }
 
-  const width  = Math.min(590, Math.floor((window.innerWidth - 120) / 2));
+  // 150px à esquerda para a vela, 60px à direita para as abas
+  const width  = Math.min(580, Math.floor((window.innerWidth - 210) / 2));
   const height = Math.min(700, window.innerHeight - 96);
   stage.style.width = `${width * 2}px`;
+  // Página menor, letra menor: o texto ocupa sempre a mesma fração da folha.
+  const letra = 20 * Math.min(1, Math.sqrt((width * height) / (570 * 650)));
+  stage.style.setProperty('--letra', `${letra.toFixed(2)}px`);
 
   const host = document.createElement('div');
   host.style.cssText = `width:${width * 2}px;height:${height}px`;
@@ -218,8 +224,22 @@ function turn(step) {
 
 const sizeKey = () => canFlip() ? `${window.innerWidth}x${window.innerHeight}` : 'texto';
 
+/* A capa gira antes de o livro aberto aparecer. */
 function openBook(page, opener) {
+  if (state.isOpen) return;
   state.isOpen = true;
+  if (reduceMotion.matches || !canFlip()) {
+    showReader(page, opener);
+    return;
+  }
+  els.landing.classList.add('is-opening');
+  setTimeout(() => showReader(page, opener), COVER_TURN);
+}
+
+function showReader(page, opener) {
+  if (!state.isOpen) return;
+  els.landing.classList.remove('is-opening');
+  document.body.classList.add('is-reading');
   state.page = page;
   state.opener = opener;
   state.size = sizeKey();
@@ -232,6 +252,8 @@ function openBook(page, opener) {
 function closeBook() {
   if (!state.isOpen) return;
   state.isOpen = false;
+  els.landing.classList.remove('is-opening');
+  document.body.classList.remove('is-reading');
   destroyBook();
   els.reader.hidden = true;
   els.landing.hidden = false;
@@ -268,14 +290,14 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     // No celular a barra de endereço muda a altura: não refazer o texto corrido à toa.
-    if (!state.isOpen || sizeKey() === state.size) return;
+    if (els.reader.hidden || sizeKey() === state.size) return;
     state.size = sizeKey();
     buildBook();
   }, 150);
 });
 
 window.addEventListener('scroll', () => {
-  if (!state.isOpen || state.pageFlip) return;
+  if (els.reader.hidden || state.pageFlip) return;
   const sheets = [...els.book.children];
   const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
   const passed = sheets.filter(s => s.getBoundingClientRect().top <= 90).length - 1;
@@ -285,11 +307,9 @@ window.addEventListener('scroll', () => {
 /* =============================================
    INICIALIZAÇÃO
    ============================================= */
-$('highlights').innerHTML = HIGHLIGHTS.map(projectHtml).join('');
-$('quickProjects').innerHTML = HIGHLIGHTS.filter(p => p.quick).map(projectHtml).join('');
+$('quickProjects').innerHTML = QUICK_PROJECTS.map(projectHtml).join('');
 $('quickContact').innerHTML = linksHtml([
   ...(RESUME_URL ? [['Ver o currículo', RESUME_URL]] : []),
   ...CONTACTS,
 ]);
-buildTabs($('landingTabs'), openBook);
 buildTabs($('readerTabs'), goTo);
