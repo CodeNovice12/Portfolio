@@ -1,0 +1,27 @@
+import { defineConfig } from '@playwright/test';
+
+const PORT = 4321;
+
+export default defineConfig({
+  testDir: 'tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    browserName: 'chromium',
+    trace: 'off',
+  },
+  expect: {
+    // Tolera a diferença de suavização entre máquinas, não uma mudança de layout.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' },
+  },
+  snapshotPathTemplate: '{testDir}/referencias/{arg}{ext}',
+  webServer: {
+    command: `python3 -m http.server ${PORT}`,
+    port: PORT,
+    stderr: 'ignore',
+    reuseExistingServer: !process.env.CI,
+  },
+});

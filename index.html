@@ -19,9 +19,10 @@
 </head>
 <body>
 
-  <!-- Filtro que deixa irregular a borda do maço de folhas -->
+  <!-- Peças compartilhadas pelos desenhos: borda irregular das folhas e latão -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <filter id="borda-irregular"><feTurbulence type="fractalNoise" baseFrequency=".045 .06" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    <radialGradient id="latao" cx="35%" cy="30%"><stop offset="0" stop-color="#f3d58c"/><stop offset=".45" stop-color="#b07f35"/><stop offset="1" stop-color="#4a2f0f"/></radialGradient>
   </svg>
 
   <!-- CENA: a mesa, a vela e os objetos, sempre ao fundo -->
@@ -31,7 +32,6 @@
       <div class="paper paper-b"></div>
       <svg class="watch" viewBox="0 0 170 200">
         <defs>
-          <radialGradient id="latao" cx="35%" cy="30%"><stop offset="0" stop-color="#f3d58c"/><stop offset=".45" stop-color="#b07f35"/><stop offset="1" stop-color="#4a2f0f"/></radialGradient>
           <radialGradient id="mostrador" cx="40%" cy="35%"><stop offset="0" stop-color="#f4e6bf"/><stop offset="1" stop-color="#b99a62"/></radialGradient>
         </defs>
         <path d="M86 44C60 12 24 26 14 4" fill="none" stroke="#2b1a08" stroke-width="7"/>
