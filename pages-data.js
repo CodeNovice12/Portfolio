@@ -10,6 +10,7 @@
      tag:    'cabeçalho do capítulo'  (opcional)
      title:  'título da página'       (opcional)
      tab:    'nome da aba'            (opcional; cria uma aba que leva até aqui)
+     art:    'nome'                   (opcional; ilustração no topo, de assets/ilustracoes)
      blocks: [ ... ]                  (conteúdo em blocos)
    }
 
@@ -18,6 +19,8 @@
    { type:'list',    title:'Categoria', items:['a','b'] }
    { type:'mission', title:'Nome', meta:[['Chave','Valor']], text:'descrição',
      links:[['Rótulo','https://...']] }  (links é opcional)
+   { type:'project', label:'Missão I', title:'Nome', art:'nome', alt:'o que o desenho mostra',
+     meta:[...], text:'...', links:[...] }  (página inteira, com desenho emoldurado)
    { type:'links',   items:[['Rótulo','https://...']] }
    { type:'quote',   text:'citação', author:'autor' }
    { type:'center',  title:'Título', sub:'subtítulo' }
@@ -83,6 +86,7 @@ const PAGES_DATA = [
     ],
   },
   {
+    art: 'caminho',
     blocks: [
       { type: 'p', text: 'Movido pela curiosidade, iniciei minha graduação em Ciência da Computação na Faculdade Descomplica ainda naquele mesmo ano. Cada disciplina reforçava a certeza de que eu havia encontrado uma área capaz de unir aprendizado contínuo, criatividade e resolução de problemas.' },
       { type: 'p', text: 'Em 2023 surgiu a primeira oportunidade profissional na área, na Decla. Foi ali que dei meus primeiros passos no desenvolvimento de software em ambiente corporativo, trabalhando com PHP, Laravel e Vue, além de compreender a importância da colaboração em equipe.' },
@@ -114,6 +118,7 @@ const PAGES_DATA = [
     ],
   },
   {
+    art: 'ferramentas',
     blocks: [
       { type: 'list', title: 'Ciência de Dados', items: ['Análise Exploratória', 'Dashboards & BI', 'Visualização de Dados', 'BigQuery'] },
       { type: 'list', title: 'Ferramentas de Desenvolvimento', items: ['Git · GitHub', 'VS Code', 'APIs REST'] },
@@ -126,9 +131,14 @@ const PAGES_DATA = [
     tag: 'Capítulo III',
     tab: 'Missões',
     title: 'As Grandes Missões',
+    art: 'bussola',
     blocks: [
       { type: 'p', text: 'O conhecimento só ganha verdadeiro significado quando colocado em prática. Cada projeto tornou-se um campo de experimentação e uma oportunidade de enfrentar desafios reais.' },
-      { type: 'mission', title: 'Missão I — O Mapa das Estruturas Organizacionais', meta: [['Ano', '2024–2025'], ['Categoria', 'People Analytics · Visualização']], text: 'Organograma interativo desenvolvido na Stellantis com Python, Dash, Plotly e NetworkX. Hierarquia completa em formato Top-Down, expansão de nós ao clique, atualização automática via arquivos e navegação dinâmica.' },
+    ],
+  },
+  {
+    blocks: [
+      { type: 'project', label: 'Missão I', title: 'O Mapa das Estruturas Organizacionais', art: 'organograma', alt: 'Desenho de um organograma com três níveis', meta: [['Ano', '2024–2025'], ['Categoria', 'People Analytics, Visualização'], ['Tecnologias', 'Python, Dash, Plotly, NetworkX']], text: 'Organograma interativo desenvolvido na Stellantis com Python, Dash, Plotly e NetworkX. Hierarquia completa em formato Top-Down, expansão de nós ao clique, atualização automática via arquivos e navegação dinâmica.' },
     ],
   },
   {
@@ -141,21 +151,17 @@ const PAGES_DATA = [
     blocks: [
       { type: 'mission', title: 'Missão IV — O Atelier das Formas', meta: [['Categoria', 'Estudos & Experimentação']], text: 'Landing page para um estúdio de arquitetura, explorando hierarquia visual, tipografia, composição estética e refinamento de layouts.' },
       { type: 'mission', title: 'Missão V — O Caminho das Rotas Inteligentes', meta: [['Categoria', 'Python · Logística · Otimização']], text: 'Sistema de roteirização para operações de varejo, construindo rotas mais eficientes com Python, manipulação de dados e algoritmos de otimização.' },
-    ],
-  },
-  {
-    blocks: [
       { type: 'mission', title: 'Missão VI — O Guardião das Identidades', meta: [['Categoria', 'Back-End']], text: 'Aplicação em PHP para cadastro e validação de CPFs, com persistência de dados, verificação de consistência e interface funcional.' },
     ],
   },
   {
     blocks: [
-      { type: 'mission', title: 'Missão VII — O Assento Disputado', meta: [['Projeto', 'Plataforma de ingressos, desafio Elite Dev 2026 da Verzel'], ['Tecnologias', 'FastAPI, React, TypeScript, PostgreSQL']], text: 'Organizadores publicam eventos, clientes compram lugares e a portaria valida o ingresso. Se várias pessoas disputam o mesmo assento, só uma consegue. O ingresso sai com QR assinado e vale uma única entrada.', links: [['Ver o código', 'https://github.com/CodeNovice12/Verzel_project'], ['Abrir o site', 'https://verzel-project.vercel.app']] },
+      { type: 'project', label: 'Missão VII', title: 'O Assento Disputado', art: 'ingressos', alt: 'Desenho de uma plateia com um assento marcado e um ingresso com código QR', meta: [['Projeto', 'Plataforma de ingressos'], ['Origem', 'Desafio Elite Dev 2026, da Verzel'], ['Tecnologias', 'FastAPI, React, TypeScript, PostgreSQL']], text: 'Organizadores publicam eventos, clientes compram lugares e a portaria valida o ingresso. Se várias pessoas disputam o mesmo assento, só uma consegue. O ingresso sai com QR assinado e vale uma única entrada.', links: [['Ver o código', 'https://github.com/CodeNovice12/Verzel_project'], ['Abrir o site', 'https://verzel-project.vercel.app']] },
     ],
   },
   {
     blocks: [
-      { type: 'mission', title: 'Missão VIII — As Rotas do Dia', meta: [['Projeto', 'Roteirizador genérico'], ['Tecnologias', 'Python, testes automáticos e CI']], text: 'Lê locais, demandas e frota em CSV ou Excel e devolve as rotas de entrega, com custo, ocupação e a lista do que não coube. Também compara cenários, como perder dois caminhões. Os dados de exemplo são fictícios.', links: [['Ver o código', 'https://github.com/CodeNovice12/roteirizador-generico']] },
+      { type: 'project', label: 'Missão VIII', title: 'As Rotas do Dia', art: 'rotas', alt: 'Desenho de um depósito com três rotas de entrega', meta: [['Projeto', 'Roteirizador genérico'], ['Tecnologias', 'Python, testes automáticos e CI']], text: 'Lê locais, demandas e frota em CSV ou Excel e devolve as rotas de entrega, com custo, ocupação e a lista do que não coube. Também compara cenários, como perder dois caminhões. Os dados de exemplo são fictícios.', links: [['Ver o código', 'https://github.com/CodeNovice12/roteirizador-generico']] },
     ],
   },
   {
@@ -181,6 +187,7 @@ const PAGES_DATA = [
     ],
   },
   {
+    art: 'navio',
     blocks: [
       { type: 'mission', title: 'Missão XIV — O Grimório das Automações', meta: [['Estado', 'Primeiras páginas']], text: 'Automação de fluxos de trabalho com ferramentas de IA, assistentes personalizados e sistemas orientados por contexto.' },
       { type: 'p', text: 'São as páginas ainda em branco que despertam maior curiosidade. Talvez sejam elas que reservem as histórias mais interessantes desta aventura.' },
@@ -198,6 +205,7 @@ const PAGES_DATA = [
     ],
   },
   {
+    art: 'escudos',
     blocks: [
       { type: 'mission', title: 'A Guilda da Mobilidade — Stellantis', meta: [['Período', 'Ago 2023 — Set 2025'], ['Especialidade', 'Dados · People Analytics']], text: 'Dois anos descobrindo o potencial dos dados para decisões estratégicas: Python, SQL, dashboards, automação de processos e o organograma interativo capaz de representar estruturas organizacionais complexas de forma dinâmica.' },
     ],
@@ -211,6 +219,7 @@ const PAGES_DATA = [
 
   /* ---------- Página de transição (equilibra o livro) ---------- */
   {
+    art: 'vela',
     blocks: [
       { type: 'quote', text: 'O conhecimento é a única riqueza que cresce quando compartilhada.', author: '' },
     ],
@@ -252,6 +261,7 @@ const PAGES_DATA = [
     ],
   },
   {
+    art: 'livro',
     blocks: [
       { type: 'p', text: 'Ainda existem muitos territórios desconhecidos. Muitas ferramentas para explorar. E inúmeros capítulos esperando para serem escritos.' },
       { type: 'p', text: 'Por isso, não considero estas páginas como o fim desta história. Apenas como o encerramento do primeiro volume. Porque algumas jornadas não terminam. Elas apenas aguardam o próximo capítulo.' },
@@ -260,6 +270,7 @@ const PAGES_DATA = [
   },
   {
     tab: 'Contato',
+    art: 'pergaminho',
     blocks: [
       { type: 'center', title: 'Crônicas de um Desenvolvedor', sub: 'Volume I, em construção' },
       { type: 'links', items: CONTACTS },
