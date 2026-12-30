@@ -1,59 +1,25 @@
 /* =============================================
-   DELAYS NOMEADOS
+   ESTADO E ELEMENTOS
    ============================================= */
-const DELAY = {
-  WRAPPER_EXPAND: 150,
-  PAGEFLIP_TURN:   80,
-  STYLE_CLEANUP:  500,
-};
+const $ = id => document.getElementById(id);
 
-/* =============================================
-   ESTADO
-   ============================================= */
-const state = {
-  isOpen:     false,
-  isFlipping: false,
-  pageFlip:   null,
-};
-
-/* =============================================
-   ELEMENTOS DO DOM
-   ============================================= */
 const els = {
-  bookWrapper:  document.getElementById('bookWrapper'),
-  bookOpen:     document.getElementById('bookOpen'),
-  openBtn:      document.getElementById('openBtn'),
-  closeBtn:     document.getElementById('closeBtn'),
-  pageFlipHost: document.getElementById('pageFlipBook'),
+  landing: $('landing'), reader: $('reader'), book: $('readerBook'),
+  openBtn: $('openBtn'), closeBtn: $('closeBtn'), prevBtn: $('prevBtn'), nextBtn: $('nextBtn'),
+  status: $('pageStatus'), quick: $('quickDialog'),
 };
 
-/* =============================================
-   POEIRA
-   ============================================= */
-function spawnDust() {
-  const container = document.getElementById('dustContainer');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const count = reduceMotion ? 8 : 24;
+const state = { isOpen: false, page: 0, pageFlip: null, opener: null, size: '' };
 
-  for (let i = 0; i < count; i++) {
-    const d = document.createElement('div');
-    d.className = 'dust';
-    const size = Math.random() * 5 + 2;
-    const left = Math.random() < 0.45 ? Math.random() * 35 : Math.random() * 100;
-    d.style.cssText = [
-      `width:${size}px`,
-      `height:${size}px`,
-      `left:${left}%`,
-      `top:${Math.random() * 60 + 100}%`,
-      `animation-duration:${Math.random() * 16 + 10}s`,
-      `animation-delay:${Math.random() * 14}s`,
-    ].join(';');
-    container.appendChild(d);
-  }
-}
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Abas: páginas que têm "tab" em pages-data.js */
+const CHAPTERS = PAGES_DATA
+  .map((page, index) => ({ label: page.tab, index }))
+  .filter(c => c.label);
 
 /* =============================================
-   UTILITÁRIOS
+   HTML
    ============================================= */
 function escapeHtml(str) {
   return String(str)
@@ -63,231 +29,267 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-/* =============================================
-   RENDERIZADOR DE BLOCOS
-   Cada tipo de bloco vira um pedaço de HTML.
-   Para adicionar um novo tipo: criar função aqui
-   e registrar no BLOCK_RENDERERS.
-   ============================================= */
+function linksHtml(links) {
+  if (!links || !links.length) return '';
+  const items = links.map(([label, url]) =>
+    `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`);
+  return `<div class="links">${items.join('')}</div>`;
+}
+
+/* Para adicionar um tipo de bloco: criar a função aqui. */
 const BLOCK_RENDERERS = {
+  p: b => `<p class="page-body">${escapeHtml(b.text)}</p>`,
 
-  p(block) {
-    return `<p class="page-body">${escapeHtml(block.text)}</p>`;
-  },
+  list: b => `
+    <div class="block-list">
+      <h3>${escapeHtml(b.title)}</h3>
+      <ul>${b.items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+    </div>`,
 
-  list(block) {
-    const items = block.items.map(i => `<li>${escapeHtml(i)}</li>`).join('');
-    return `
-      <div class="block-list">
-        <h4 class="block-list-title">${escapeHtml(block.title)}</h4>
-        <ul class="block-list-items">${items}</ul>
-      </div>`;
-  },
+  mission: b => `
+    <div class="block-mission">
+      <h3>${escapeHtml(b.title)}</h3>
+      <dl>${(b.meta || []).map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
+      <p>${escapeHtml(b.text)}</p>
+      ${linksHtml(b.links)}
+    </div>`,
 
-  mission(block) {
-    const meta = (block.meta || [])
-      .map(([k, v]) => `<span class="meta-row"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</span>`)
-      .join('');
-    return `
-      <div class="block-mission">
-        <h4 class="mission-title">${escapeHtml(block.title)}</h4>
-        ${meta ? `<div class="mission-meta">${meta}</div>` : ''}
-        <p class="mission-text">${escapeHtml(block.text)}</p>
-      </div>`;
-  },
+  quote: b => `
+    <blockquote class="block-quote">
+      <p>&ldquo;${escapeHtml(b.text)}&rdquo;</p>
+      ${b.author ? `<cite>${escapeHtml(b.author)}</cite>` : ''}
+    </blockquote>`,
 
-  quote(block) {
-    return `
-      <blockquote class="block-quote">
-        <p>&ldquo;${escapeHtml(block.text)}&rdquo;</p>
-        ${block.author ? `<cite>— ${escapeHtml(block.author)}</cite>` : ''}
-      </blockquote>`;
-  },
+  center: b => `
+    <div class="block-center">
+      <h3>${escapeHtml(b.title)}</h3>
+      ${b.sub ? `<p>${escapeHtml(b.sub)}</p>` : ''}
+    </div>`,
 
-  center(block) {
-    return `
-      <div class="block-center">
-        <h3 class="center-title">${escapeHtml(block.title)}</h3>
-        ${block.sub ? `<p class="center-sub">${escapeHtml(block.sub)}</p>` : ''}
-      </div>`;
-  },
-
+  links: b => linksHtml(b.items),
 };
 
-function renderBlocks(blocks) {
-  return blocks
-    .map(block => {
-      const renderer = BLOCK_RENDERERS[block.type];
-      if (!renderer) {
-        console.warn(`Tipo de bloco desconhecido: ${block.type}`);
-        return '';
-      }
-      return renderer(block);
-    })
-    .join('');
+function renderBlock(block) {
+  const renderer = BLOCK_RENDERERS[block.type];
+  if (!renderer) {
+    console.warn(`Tipo de bloco desconhecido: ${block.type}`);
+    return '';
+  }
+  return renderer(block);
 }
 
-/* =============================================
-   MONTAGEM DAS PÁGINAS
-   ============================================= */
-function pageRuleHtml() {
-  return `<div class="page-rule">
-    <div class="rule-line"></div>
-    <span class="rule-sym">✦</span>
-    <div class="rule-line"></div>
-  </div>`;
-}
-
-function createPageElement(page, index) {
-  const isLeft = index % 2 === 0;
-  const el = document.createElement('div');
-  el.className = `page-flip-sheet page-flip-sheet--${isLeft ? 'left' : 'right'}`;
-  el.dataset.page = 'page';
-
-  const numClass = isLeft ? 'left-n' : 'right-n';
-  const header = [
-    page.tag   ? `<span class="chapter-tag">${escapeHtml(page.tag)}</span>` : '',
-    page.title ? `<h2 class="page-title">${escapeHtml(page.title)}</h2>${pageRuleHtml()}` : '',
-  ].join('');
-
+function createSheet(page, index) {
+  const el = document.createElement('article');
+  el.className = `sheet sheet--${index % 2 === 0 ? 'left' : 'right'}`;
+  if (page.tag || page.tab) el.classList.add('sheet--chapter');
   el.innerHTML = `
-    <div class="page-inner">
-      ${header}
-      ${renderBlocks(page.blocks)}
-      <span class="pg-num ${numClass}">${index + 1} / ${PAGES_DATA.length}</span>
+    <div class="sheet-inner">
+      ${page.tag ? `<p class="chapter-tag">${escapeHtml(page.tag)}</p>` : ''}
+      ${page.title ? `<h2 class="page-title">${escapeHtml(page.title)}</h2>` : ''}
+      ${page.blocks.map(renderBlock).join('')}
     </div>`;
-
   return el;
 }
 
-function buildPageFlipDOM() {
-  els.pageFlipHost.innerHTML = '';
-  PAGES_DATA.forEach((page, index) => {
-    els.pageFlipHost.appendChild(createPageElement(page, index));
+function projectHtml(p) {
+  return `
+    <div class="project">
+      <h3>${escapeHtml(p.title)}</h3>
+      <p>${escapeHtml(p.text)}</p>
+      ${p.tech ? `<p class="tech">${escapeHtml(p.tech)}</p>` : ''}
+      ${linksHtml(p.links)}
+    </div>`;
+}
+
+function buildTabs(nav, onPick) {
+  CHAPTERS.forEach(({ label, index }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.dataset.page = index;
+    btn.addEventListener('click', () => onPick(index, btn));
+    nav.appendChild(btn);
   });
 }
 
 /* =============================================
-   ABRIR LIVRO
+   LEITURA
+   Telas grandes viram página; as demais, e o caso
+   de a biblioteca não carregar, usam texto corrido.
    ============================================= */
-function openBook() {
-  if (state.isOpen) return;
-  state.isOpen = true;
+const canFlip = () =>
+  window.innerWidth >= 1080 && window.innerHeight >= 680 &&
+  typeof St !== 'undefined' && !!St.PageFlip;
 
-  els.bookWrapper.classList.add('is-open');
-  document.querySelector('.scene')?.classList.add('is-reading');
-
-  const styles = getComputedStyle(document.documentElement);
-  const pageW  = parseInt(styles.getPropertyValue('--a4-w')) || 410;
-  const pageH  = parseInt(styles.getPropertyValue('--a4-h')) || 580;
-  els.pageFlipHost.style.width  = `${pageW}px`;
-  els.pageFlipHost.style.height = `${pageH}px`;
-
-  setTimeout(initPageFlip, DELAY.WRAPPER_EXPAND);
+function showPosition(page) {
+  state.page = page;
+  const last = PAGES_DATA.length;
+  // No livro, a posição é a dupla aberta: vale o último capítulo que começa nela.
+  const visible = state.pageFlip ? page + 1 : page;
+  const current = CHAPTERS.filter(c => c.index <= visible).pop();
+  document.querySelectorAll('#readerTabs button').forEach(btn => {
+    const on = !!current && Number(btn.dataset.page) === current.index;
+    if (on === btn.hasAttribute('aria-current')) return;
+    btn.toggleAttribute('aria-current', on);
+    if (on) {
+      btn.setAttribute('aria-current', 'true');
+      const nav = btn.parentElement;
+      nav.scrollLeft = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+    }
+  });
+  if (!state.pageFlip) return;
+  els.status.textContent = `${page + 1} e ${page + 2} de ${last}`;
+  els.prevBtn.disabled = page === 0;
+  els.nextBtn.disabled = page + 2 >= last;
 }
 
-/* =============================================
-   FECHAR LIVRO
-   ============================================= */
-function closeBook() {
-  if (!state.isOpen) return;
-  state.isOpen = false;
-
+function destroyBook() {
   if (state.pageFlip) {
-    try { state.pageFlip.destroy(); } catch (e) {}
+    state.pageFlip.destroy(); // remove o próprio elemento do DOM
     state.pageFlip = null;
   }
-
-  // O destroy() da St.PageFlip remove o host do DOM.
-  // Solução: remove qualquer resíduo e recria o host do zero.
-  const oldHost = document.getElementById('pageFlipBook');
-  if (oldHost) oldHost.remove();
-  els.bookOpen.querySelectorAll('.stf__parent').forEach(n => n.remove());
-
-  const newHost = document.createElement('div');
-  newHost.id = 'pageFlipBook';
-  newHost.className = 'page-flip-book';
-  newHost.setAttribute('aria-label', 'Páginas do livro');
-  els.bookOpen.prepend(newHost);
-  els.pageFlipHost = newHost; // atualiza a referência para o elemento novo
-
-  els.bookOpen.style.opacity       = '0';
-  els.bookOpen.style.visibility    = 'hidden';
-  els.bookOpen.style.pointerEvents = 'none';
-
-  els.bookWrapper.classList.remove('is-open');
-  document.querySelector('.scene')?.classList.remove('is-reading');
-
-  setTimeout(() => els.bookOpen.removeAttribute('style'), DELAY.STYLE_CLEANUP);
+  els.book.innerHTML = '';
 }
 
-/* =============================================
-   INICIALIZAR PAGEFLIP
-   ============================================= */
-function initPageFlip() {
-  if (typeof St === 'undefined' || !St.PageFlip) {
-    console.error('St.PageFlip não carregou.');
+function buildBook() {
+  const page = state.page;
+  destroyBook();
+
+  const flip = canFlip();
+  els.reader.classList.toggle('is-flip', flip);
+  els.reader.classList.toggle('is-scroll', !flip);
+  const stage = els.book.parentElement;
+  const sheets = PAGES_DATA.map(createSheet);
+
+  if (!flip) {
+    stage.style.width = '';
+    els.book.append(...sheets);
+    goTo(page);
     return;
   }
 
-  buildPageFlipDOM();
+  const width  = Math.min(590, Math.floor((window.innerWidth - 120) / 2));
+  const height = Math.min(700, window.innerHeight - 96);
+  stage.style.width = `${width * 2}px`;
 
-  const styles = getComputedStyle(document.documentElement);
-  const pageW  = parseInt(styles.getPropertyValue('--a4-w')) || 410;
-  const pageH  = parseInt(styles.getPropertyValue('--a4-h')) || 580;
+  const host = document.createElement('div');
+  host.style.cssText = `width:${width * 2}px;height:${height}px`;
+  host.append(...sheets);
+  els.book.appendChild(host);
 
-  state.pageFlip = new St.PageFlip(els.pageFlipHost, {
-    width:               pageW,
-    height:              pageH,
-    size:                'fixed',
-    minWidth:            260,
-    maxWidth:            480,
-    minHeight:           360,
-    maxHeight:           700,
-    drawShadow:          true,
-    maxShadowOpacity:    0.55,
-    flippingTime:        1000,
-    usePortrait:         false,
-    showCover:           false,
-    mobileScrollSupport: true,
-    autoSize:            false,
-    startPage:           0,
+  state.pageFlip = new St.PageFlip(host, {
+    width, height,
+    size: 'fixed',
+    usePortrait: false,
+    showCover: false,
+    autoSize: false,
+    maxShadowOpacity: 0.35,
+    flippingTime: 800,
+    startPage: page - (page % 2),
   });
+  state.pageFlip.on('flip', e => showPosition(e.data));
+  state.pageFlip.loadFromHTML(sheets);
+  showPosition(page - (page % 2));
+}
 
-  state.pageFlip.loadFromHTML(els.pageFlipHost.querySelectorAll('[data-page="page"]'));
+function goTo(page) {
+  if (state.pageFlip) {
+    state.pageFlip.turnToPage(page - (page % 2));
+    showPosition(page - (page % 2));
+    return;
+  }
+  const sheet = els.book.children[page];
+  if (page === 0) window.scrollTo(0, 0);
+  else sheet.scrollIntoView();
+  showPosition(page);
+}
 
-  // Guarda referência local — se closeBook rodar antes do timeout,
-  // a comparação detecta e não executa em cima de instância morta
-  const instance = state.pageFlip;
+function turn(step) {
+  if (!state.pageFlip) return;
+  if (reduceMotion.matches) {
+    const next = state.page + step * 2;
+    if (next >= 0 && next < PAGES_DATA.length) goTo(next);
+  } else if (step > 0) {
+    state.pageFlip.flipNext();
+  } else {
+    state.pageFlip.flipPrev();
+  }
+}
 
-  setTimeout(() => {
-    if (state.pageFlip === instance && state.isOpen) {
-      instance.turnToPage(0);
-      instance.update();
-    }
-  }, DELAY.PAGEFLIP_TURN);
+const sizeKey = () => canFlip() ? `${window.innerWidth}x${window.innerHeight}` : 'texto';
 
-  state.pageFlip.on('changeState', (e) => {
-    state.isFlipping = e.data === 'flipping';
-  });
+function openBook(page, opener) {
+  state.isOpen = true;
+  state.page = page;
+  state.opener = opener;
+  state.size = sizeKey();
+  els.landing.hidden = true;
+  els.reader.hidden = false;
+  buildBook();
+  els.closeBtn.focus({ preventScroll: true });
+}
+
+function closeBook() {
+  if (!state.isOpen) return;
+  state.isOpen = false;
+  destroyBook();
+  els.reader.hidden = true;
+  els.landing.hidden = false;
+  window.scrollTo(0, 0);
+  state.opener?.focus();
 }
 
 /* =============================================
    EVENTOS
    ============================================= */
-els.openBtn.addEventListener('click', openBook);
+els.openBtn.addEventListener('click', () => openBook(0, els.openBtn));
 els.closeBtn.addEventListener('click', closeBook);
+els.prevBtn.addEventListener('click', () => turn(-1));
+els.nextBtn.addEventListener('click', () => turn(1));
+
+$('quickBtn').addEventListener('click', () => els.quick.showModal());
+$('quickClose').addEventListener('click', () => els.quick.close());
+els.quick.addEventListener('click', e => {
+  // clique fora do conteúdo
+  const r = els.quick.getBoundingClientRect();
+  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (e.target === els.quick && !inside) els.quick.close();
+});
 
 document.addEventListener('keydown', e => {
   if (!state.isOpen) return;
   if (e.key === 'Escape') closeBook();
+  if (e.key === 'ArrowRight') turn(1);
+  if (e.key === 'ArrowLeft') turn(-1);
 });
 
+let resizeTimer;
 window.addEventListener('resize', () => {
-  if (state.pageFlip && state.isOpen) state.pageFlip.update();
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // No celular a barra de endereço muda a altura: não refazer o texto corrido à toa.
+    if (!state.isOpen || sizeKey() === state.size) return;
+    state.size = sizeKey();
+    buildBook();
+  }, 150);
 });
+
+window.addEventListener('scroll', () => {
+  if (!state.isOpen || state.pageFlip) return;
+  const sheets = [...els.book.children];
+  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const passed = sheets.filter(s => s.getBoundingClientRect().top <= 90).length - 1;
+  showPosition(atEnd ? sheets.length - 1 : Math.max(0, passed));
+}, { passive: true });
 
 /* =============================================
    INICIALIZAÇÃO
    ============================================= */
-spawnDust();
+$('highlights').innerHTML = HIGHLIGHTS.map(projectHtml).join('');
+$('quickProjects').innerHTML = HIGHLIGHTS.filter(p => p.quick).map(projectHtml).join('');
+$('quickContact').innerHTML = linksHtml([
+  ...(RESUME_URL ? [['Ver o currículo', RESUME_URL]] : []),
+  ...CONTACTS,
+]);
+buildTabs($('landingTabs'), openBook);
+buildTabs($('readerTabs'), goTo);
