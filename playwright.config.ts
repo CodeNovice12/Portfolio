@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     browserName: 'chromium',
     trace: 'off',
+    // Desenha as letras do mesmo jeito em qualquer máquina: sem isso, as imagens não são comparáveis.
+    launchOptions: { args: ['--font-render-hinting=none', '--disable-lcd-text'] },
   },
   expect: {
     // Tolera a diferença de suavização entre máquinas, não uma mudança de layout.
