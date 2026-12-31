@@ -8,7 +8,7 @@ Meu portfólio em forma de livro medieval: a capa abre sobre a mesa, à luz de v
 
 ## Como funciona
 
-- **No computador**, o livro abre e as páginas viram, por botão, aba ou teclado.
+- **No computador**, o livro abre e as páginas viram, por botão, aba, teclado ou puxando a folha pela borda.
 - **No celular**, o mesmo conteúdo vira texto corrido, fácil de ler com o polegar.
 - **Versão rápida** resume três projetos e o contato para quem tem pouco tempo.
 - **Sem JavaScript**, o livro inteiro continua legível.
@@ -33,6 +33,15 @@ src/
 scripts/         geradores das texturas e dos desenhos (Python)
 tests/           navegação, layout, acessibilidade, peso e visual
 ```
+
+## A virada de página
+
+Sem biblioteca: a folha é uma fila de 20 tiras do próprio texto, dobradas em 3D com CSS.
+
+- `curl.ts` calcula a curva, a luz da vela e a sombra. Só contas, testadas sem abrir o livro.
+- `leaf.ts` monta as tiras e aplica as contas.
+- `turner.ts` decide qual folha vira e cuida do mouse.
+- `deckle.ts` recorta a borda irregular do papel.
 
 ## Rodar
 

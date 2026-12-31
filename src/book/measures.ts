@@ -1,5 +1,4 @@
 /* Medidas do livro aberto e a escolha entre livro e texto corrido. */
-import { turnerReady } from './turner';
 
 const MIN_SCREEN = { width: 1240, height: 620 };
 const MAX_PAGE = { width: 580, height: 700 };
@@ -10,10 +9,8 @@ const BASE = { width: 570, height: 700, font: 20 };
 
 export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-export const fitsBook = () =>
+export const canFlip = () =>
   window.innerWidth >= MIN_SCREEN.width && window.innerHeight >= MIN_SCREEN.height;
-
-export const canFlip = () => fitsBook() && turnerReady();
 
 export const isAnimated = () => canFlip() && !reduceMotion.matches;
 
