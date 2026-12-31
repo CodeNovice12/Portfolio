@@ -15,6 +15,7 @@ export const SITE = {
 /* Aparecem na Versão rápida e na última página do livro. */
 export const CONTACTS: Link[] = [
   { texto: 'GitHub', url: 'https://github.com/CodeNovice12' },
+  { texto: 'LinkedIn', url: 'https://www.linkedin.com/in/lucas-medeiros-b4777323b/' },
 ];
 
 /* Link ou caminho do currículo. Vazio = o link não aparece. */
