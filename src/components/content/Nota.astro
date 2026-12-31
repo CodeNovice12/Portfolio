@@ -3,12 +3,13 @@
 interface Props {
   titulo: string;
   ficha: Record<string, string>;
+  'data-projeto'?: string;
 }
 
-const { titulo, ficha } = Astro.props;
+const { titulo, ficha, 'data-projeto': projeto } = Astro.props;
 ---
 
-<div class="note">
+<div class="note" data-projeto={projeto}>
   <h3>{titulo}</h3>
   <dl>
     {Object.entries(ficha).map(([rotulo, valor]) => <div><dt>{rotulo}</dt><dd>{valor}</dd></div>)}

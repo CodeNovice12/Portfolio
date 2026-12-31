@@ -24,6 +24,11 @@ for (const [device, viewport] of [['computador', DESKTOP], ['celular', PHONE]] a
       expect(await scan(page)).toEqual([]);
     });
 
+    test('relato', async ({ page }) => {
+      await page.goto('/projetos/plataforma-de-ingressos/');
+      expect(await scan(page)).toEqual([]);
+    });
+
     test('leitura', async ({ page }) => {
       const book = new Book(page);
       await book.goto();

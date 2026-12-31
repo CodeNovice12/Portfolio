@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import { linksDoProjeto } from '~/config/relatos';
 import Desenho from './Desenho.astro';
 import Links from './Links.astro';
 import Nota from './Nota.astro';
@@ -12,7 +13,8 @@ const { id } = Astro.props;
 const projeto = await getEntry('projetos', id);
 if (!projeto) throw new Error(`Projeto não encontrado: src/content/projetos/${id}.md`);
 
-const { missao, titulo, ficha, tecnologias, links, desenho } = projeto.data;
+const { missao, titulo, ficha, tecnologias, desenho } = projeto.data;
+const links = await linksDoProjeto(id, projeto.data.links);
 const { Content } = await render(projeto);
 
 const linhas = Object.entries(ficha);
@@ -20,7 +22,7 @@ if (tecnologias.length) linhas.push(['Tecnologias', tecnologias.join(', ')]);
 ---
 
 {desenho ? (
-  <div class="plate">
+  <div class="plate" data-projeto={id}>
     <p class="plate-label">Missão {missao}</p>
     <h3>{titulo}</h3>
     <div class="plate-top">
@@ -38,7 +40,7 @@ if (tecnologias.length) linhas.push(['Tecnologias', tecnologias.join(', ')]);
     )}
   </div>
 ) : (
-  <Nota titulo={`Missão ${missao} — ${titulo}`} ficha={Object.fromEntries(linhas)}>
+  <Nota titulo={`Missão ${missao} — ${titulo}`} ficha={Object.fromEntries(linhas)} data-projeto={id}>
     <Content />
     <Links links={links} />
   </Nota>

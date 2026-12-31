@@ -10,6 +10,11 @@ test.describe('visual no computador', () => {
     await expect(page).toHaveScreenshot('computador-capa.png');
   });
 
+  test('relato', async ({ page }) => {
+    await page.goto('/projetos/roteirizador/', { waitUntil: 'networkidle' });
+    await expect(page).toHaveScreenshot('computador-relato.png');
+  });
+
   // um capítulo com capitular e uma dupla de projetos: juntas, usam todas as peças
   for (const [name, tab, forward] of [['capitulo', 'Origens', 0], ['projetos', 'Missões', 2]] as const) {
     test(`páginas: ${name}`, async ({ page }) => {

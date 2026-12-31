@@ -1,0 +1,49 @@
+/* Relato de um projeto: uma folha solta sobre a mesa, para ler de cima a baixo. */
+
+.tale { position: relative; max-width: 46rem; margin: 0 auto; padding: 20px 20px 64px; }
+.tale-back { display: inline-block; padding: 10px 0; color: #f3e3b8; font: 500 17px/1.4 var(--sans); text-underline-offset: 4px; }
+.tale-back:focus-visible { outline-color: #fff; }
+
+.tale article {
+  margin-top: 6px;
+  padding: 52px 60px 44px;
+  background: radial-gradient(ellipse at center, transparent 62%, #8a5a2230), var(--tex-papel) var(--pergaminho);
+  box-shadow: 0 1px 0 #fff6 inset, 10px 18px 40px #000c;
+  font-size: 20px;
+}
+
+.tale-label { color: var(--rubrica); font: 500 1.05em/1.3 var(--versal); text-align: center; }
+.tale h1 { font: 700 clamp(30px, 6vw, 42px)/1.1 var(--versal); text-align: center; text-wrap: balance; }
+.tale-lead { max-width: 30em; margin: 14px auto 28px; font-size: 1.1em; font-style: italic; line-height: 1.4; text-align: center; text-wrap: balance; }
+.tale-card { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: center; margin-bottom: 10px; }
+.tale-card dl { font-size: .95em; line-height: 1.35; }
+.tale-card dl div + div { margin-top: .7em; }
+.tale-card dt { color: var(--rubrica); font-family: var(--versal); }
+.tale-card dd { font-weight: 700; }
+.tale-card img { width: 100%; height: auto; padding: 4px; border: 1.5px solid var(--tinta-leve); outline: 1px solid var(--tinta-leve); outline-offset: 3px; }
+
+.tale h2 { margin: 1.7em 0 .45em; color: var(--rubrica); font: 700 1.5em/1.2 var(--versal); }
+.tale h3 { margin: 1.2em 0 .2em; font-size: 1.12em; line-height: 1.3; }
+.tale article > p { margin-bottom: .8em; }
+.tale article ul { padding-left: 1.2em; }
+.tale article li { margin-bottom: .4em; }
+.tale article li::marker { color: var(--rubrica); }
+.tale-more { margin-top: 2.6em; border-top: 1px solid #2a140840; }
+.tale-more a { color: var(--rubrica); font-weight: 700; text-underline-offset: 3px; }
+
+.tale pre { margin: 1em 0; padding: 14px 18px; border-left: 3px solid var(--rubrica); background: #7a4d1d1f; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.5 ui-monospace, Consolas, monospace; }
+.tale table { width: 100%; margin: 1em 0; border-collapse: collapse; font: 500 17px/1.4 var(--sans); }
+.tale th, .tale td { padding: 8px 10px; border-bottom: 1px solid #2a140840; text-align: right; }
+.tale th { color: var(--tinta-leve); }
+.tale :is(th, td):first-child { padding-left: 0; text-align: left; }
+
+@media (max-width: 760px) {
+  .is-reading .candle, .is-reading .candle-light { display: none; }
+  .tale { padding: 6px 0 0; }
+  .tale-back { margin-left: 24px; }
+  .tale article { padding: 32px 24px; }
+}
+@media (max-width: 480px) {
+  .tale-card { grid-template-columns: 1fr; }
+  .tale th, .tale td { padding-inline: 5px; font-size: 16px; }
+}

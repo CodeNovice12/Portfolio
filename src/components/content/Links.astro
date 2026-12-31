@@ -10,6 +10,9 @@ const { links } = Astro.props;
 
 {links.length > 0 && (
   <div class="links">
-    {links.map(({ texto, url }) => <a href={url} target="_blank" rel="noopener">{texto}</a>)}
+    {links.map(({ texto, url }) =>
+      url.startsWith('/')
+        ? <a href={url}>{texto}</a>
+        : <a href={url} target="_blank" rel="noopener">{texto}</a>)}
   </div>
 )}
