@@ -1,23 +1,60 @@
 # Crônicas de um Desenvolvedor
 
-Portfólio interativo criado em HTML, CSS e JavaScript.
+Meu portfólio em forma de livro medieval: a capa abre sobre a mesa, à luz de vela, e cada projeto é uma missão.
+
+**[Abrir o site](https://portfolio-six-coral-yk866rtign.vercel.app/)**
+
+![Capa do livro sobre a mesa](tests/referencias/computador-capa.png)
+
+## Como funciona
+
+- **No computador**, o livro abre e as páginas viram, por botão, aba ou teclado.
+- **No celular**, o mesmo conteúdo vira texto corrido, fácil de ler com o polegar.
+- **Versão rápida** resume três projetos e o contato para quem tem pouco tempo.
+- **Sem JavaScript**, o livro inteiro continua legível.
 
 ## Tecnologias
 
-- HTML
-- CSS
-- JavaScript
+[Astro](https://astro.build) gera o HTML pronto; TypeScript cuida só do que se mexe. Conteúdo em Markdown, testes com Playwright e axe, CI no GitHub Actions e deploy na Vercel.
 
-## Funcionalidades
+## Estrutura
 
-- Livro interativo (texto corrido no celular)
-- Versão rápida com projetos e contato
-- Navegação entre capítulos
-- Responsivo
-- História profissional
-- Projetos
-- Contato
+```
+src/
+  content/       os textos: capítulos, projetos, experiências e estudos
+  components/
+    scene/       a mesa, a vela e os objetos
+    book/        capa, livro aberto e versão rápida
+    content/     as peças usadas dentro das páginas
+  book/          o comportamento: abertura, virada, navegação e medidas
+  styles/        um arquivo por parte da página
+  config/        nome, contatos e currículo
+  assets/        texturas e desenhos
+scripts/         geradores das texturas e dos desenhos (Python)
+tests/           navegação, layout, acessibilidade, peso e visual
+```
 
-## Acesse
+## Rodar
 
-[(link do Vercel)](https://portfolio-six-coral-yk866rtign.vercel.app/)
+Precisa do Node 22 ou mais novo.
+
+```bash
+npm install
+npm run dev
+```
+
+## Mudar o conteúdo
+
+- **Projeto:** crie um arquivo em `src/content/projetos/` e chame `<Projeto id="nome-do-arquivo" />` no capítulo. O build avisa se faltar um campo.
+- **Capítulo:** os arquivos de `src/content/capitulos/` seguem o número do nome. Cada `<Pagina>` é uma face do livro, e o total precisa ser par.
+- **Contato e currículo:** `src/config/site.ts`.
+
+## Testar
+
+```bash
+npx playwright install chromium   # só na primeira vez
+npm run build
+npm test
+```
+
+Mudou o visual de propósito? Rode `npm run test:update` e confira as imagens novas de `tests/referencias/` no PR.

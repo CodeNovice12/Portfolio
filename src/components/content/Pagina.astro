@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Desenho from './Desenho.astro';
+
+interface Props {
+  /* Só na primeira página do capítulo: traz rótulo, título e aba. */
+  capitulo?: CollectionEntry<'capitulos'>['data'];
+  desenho?: string;
+}
+
+const { capitulo, desenho } = Astro.props;
+---
+
+<article class:list={['sheet', capitulo && 'sheet--chapter']} data-tab={capitulo?.aba}>
+  <div class="sheet-inner">
+    {desenho && <Desenho nome={desenho} width={420} height={150} class="art" />}
+    {capitulo?.rotulo && <p class="chapter-tag">{capitulo.rotulo}</p>}
+    {capitulo?.titulo && <h2 class="page-title">{capitulo.titulo}</h2>}
+    <slot />
+  </div>
+  <span class="folio" aria-hidden="true"></span>
+</article>

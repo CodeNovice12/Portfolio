@@ -1,0 +1,72 @@
+/* O que aparece dentro das páginas. */
+
+.art { display: block; width: 100%; max-width: 20em; height: auto; margin: 0 auto 1em; }
+
+.chapter-tag { color: var(--rubrica); font: 500 1.05em/1.3 var(--versal); text-align: center; }
+.page-title { margin-bottom: .7em; font: 700 1.7em/1.1 var(--versal); text-align: center; }
+/* filete com losango */
+.page-title::after, .plate-top::before {
+  content: '◆' / '';
+  display: block;
+  width: 100%; max-width: 15rem;
+  margin: .45rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--tinta-leve) 20% 45%, transparent 45% 55%, var(--tinta-leve) 55% 80%, transparent) center / 100% 1.2px no-repeat;
+  color: var(--rubrica);
+  font: 11px/1 var(--sans);
+  text-align: center;
+}
+/* capitular: a primeira letra do capítulo, como nos manuscritos */
+.page-title + p::first-letter {
+  float: left;
+  padding: 3px 10px 0 0;
+  color: var(--rubrica);
+  font: 600 5.3em/.76 var(--gotica);
+}
+.sheet-inner > p:not(.chapter-tag) { margin-bottom: 14px; }
+
+.sheet-inner > h3 { margin-bottom: 4px; font-size: 21px; line-height: 1.3; }
+.sheet-inner > ul { margin-bottom: 18px; list-style: none; }
+.sheet-inner > ul li { display: inline; }
+.sheet-inner > ul li:not(:last-child)::after { content: ', '; }
+
+.note { margin-bottom: 22px; }
+.note h3 { font-size: 22px; line-height: 1.2; }
+.note dl { margin: 4px 0 6px; color: var(--tinta-leve); font: 500 16px/1.4 var(--sans); }
+.note dt, .note dd { display: inline; }
+.note dt::after { content: ': '; }
+
+.quote { margin: 24px 0; font-size: 24px; font-style: italic; line-height: 1.35; }
+.quote cite { display: block; margin-top: 8px; font: 500 17px var(--sans); }
+
+.ending { text-align: center; }
+.ending p { text-align: center; }
+.ending + .links { justify-content: center; }
+.ending h3 { font: 700 1.7em/1.1 var(--versal); }
+.ending p { margin: 8px 0 12px; }
+
+/* Página de projeto */
+.plate-label { color: var(--rubrica); font: 500 1.05em/1.3 var(--versal); text-align: center; }
+.plate h3 { font: 700 1.6em/1.1 var(--versal); text-align: center; }
+.plate-top { display: grid; grid-template-columns: 1fr 1.35fr; gap: .9em 1.2em; align-items: center; margin-bottom: 1em; }
+.plate-top::before { grid-column: 1 / -1; }
+.plate-top dl { font-size: .9em; line-height: 1.3; }
+.plate-top dl div + div { margin-top: .6em; }
+.plate-top dt { color: var(--rubrica); font-family: var(--versal); }
+.plate-top dd { font-weight: 700; }
+.plate-top img { width: 100%; height: auto; padding: 4px; border: 1.5px solid var(--tinta-leve); outline: 1px solid var(--tinta-leve); outline-offset: 3px; }
+.plate-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: .5em; }
+.seal { /* carimbo */
+  flex: none;
+  display: grid; place-items: center;
+  width: 2.1em; height: 2.1em;
+  border: 2px solid currentColor; border-radius: 50%;
+  outline: 1px dashed currentColor; outline-offset: -6px;
+  color: var(--rubrica);
+  font: 700 1.3em/1 var(--sans);
+  opacity: .85;
+  transform: rotate(-12deg);
+  filter: url(#borda-irregular);
+}
+
+@media (max-width: 760px) { .art { max-width: 17em; } }
+@media (max-width: 420px) { .plate-top { grid-template-columns: 1fr; } }

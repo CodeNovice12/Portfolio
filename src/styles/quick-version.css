@@ -1,0 +1,25 @@
+/* A Versão rápida, aberta pela capa. */
+
+.quick {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px 36px 28px;
+  border: 0;
+  border-top: 10px solid var(--couro);
+  background: var(--tex-papel) var(--pergaminho);
+  color: var(--tinta);
+  overflow-y: auto;
+}
+.quick::backdrop { background: #0a0402b3; }
+.quick-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.quick-head h2 { font: 700 34px/1 var(--versal); }
+.quick .project { margin-bottom: 20px; }
+.project h3 { font-size: 23px; line-height: 1.2; }
+.project p { margin-top: 4px; }
+.project .tech { color: var(--tinta-leve); font: 500 16px/1.4 var(--sans); }
+.quick-contact { padding-top: 14px; border-top: 1px solid #2a140840; }
+.quick-contact h3 { font-size: 23px; }
+
+@media (max-width: 760px) { .quick { padding-inline: 22px; } }

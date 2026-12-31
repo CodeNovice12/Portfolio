@@ -1,0 +1,70 @@
+/* Cores, letras, texturas, botões e links. */
+
+:root {
+  --madeira:     #3a2011;
+  --couro:       #5b2c18;
+  --couro-dk:    #2c140a;
+  --pergaminho:  #ecdcb2;
+  --borda-folha: #c9b27c;
+  --ouro:        #e3bd6c;
+  --tinta:       #2a1408;
+  --tinta-leve:  #67401c;
+  --rubrica:     #8f1d14;   /* vermelho dos manuscritos */
+
+  --gotica: 'Grenze Gotisch', 'Alegreya', serif;
+  --versal: 'Alegreya SC', 'Alegreya', serif;
+  --serifa: 'Alegreya', Georgia, serif;
+  --sans:   'Alegreya Sans', 'Segoe UI', sans-serif;
+
+  --tex-couro: url('../assets/texturas/couro.webp');
+  --tex-mesa:  url('../assets/texturas/mesa.webp');
+  --tex-papel: url('../assets/texturas/papel.webp');
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  background: #1d100a;
+  color: var(--tinta);
+  font: 400 18px/1.5 var(--serifa);
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--rubrica); outline-offset: 3px; }
+.landing :focus-visible, .is-flip .reader-bar :focus-visible { outline-color: #fff; }
+
+/* Botões e links */
+.btn {
+  min-height: 46px;
+  padding: 9px 20px;
+  border: 1.5px solid var(--ouro);
+  border-radius: 3px;
+  background: #1d100acc;
+  color: var(--ouro);
+  font: 500 18px/1.3 var(--sans);
+  white-space: nowrap;
+}
+.btn:hover { background: #3a2011; }
+.btn-solid { background: var(--ouro); color: var(--couro-dk); }
+.btn-solid:hover { background: #f0d28d; }
+
+.btn-plain {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font: 500 17px/1.3 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.btn-plain:disabled { opacity: .5; cursor: default; text-decoration: none; }
+
+.links { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 4px; }
+.links a {
+  padding: 5px 0;
+  color: var(--rubrica);
+  font: 700 17px/1.4 var(--sans);
+  text-underline-offset: 3px;
+}

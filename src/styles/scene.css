@@ -1,0 +1,97 @@
+/* A mesa e a vela. --vx/--vy: base da vela na tela. */
+
+.table {
+  --vx: calc(50vw - 400px);
+  --vy: 68vh;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tex-mesa) center / cover var(--madeira);
+}
+.is-reading .table { --vx: 66px; --vy: 64vh; }
+
+/* --- Objetos --- */
+.props { transition: opacity .8s; }
+.props > * { position: absolute; }
+.is-reading .props { opacity: 0; }
+.paper {
+  width: 330px; height: 430px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 21px, #3b211047 21px 22.5px) 34px 60px / 250px 300px no-repeat,
+    linear-gradient(115deg, #7a4d1d99, #a8712f66 40% 70%, #5a340f99),
+    var(--tex-papel);
+  box-shadow: 0 8px 18px #000b;
+}
+.paper-a { left: calc(50vw + 400px); top: -190px; transform: rotate(14deg); }
+.paper-b { left: calc(50vw + 330px); top: -270px; transform: rotate(-9deg); filter: brightness(.86); }
+.watch { width: 150px; left: calc(50vw + 330px); top: calc(50vh - 40px); transform: rotate(18deg); filter: drop-shadow(7px 11px 9px #000d); }
+.ink { width: 270px; left: calc(50vw + 320px); bottom: 3vh; filter: drop-shadow(8px 12px 9px #000d); }
+
+/* --- Vela --- */
+.candle { position: absolute; left: var(--vx); top: var(--vy); transition: left 1s ease-in-out, top 1s ease-in-out, scale 1s; }
+.is-reading .candle { scale: .88; }
+.candle > * { position: absolute; }
+.candle-shadow {
+  left: -104px; top: -22px; width: 220px; height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000d, transparent);
+}
+.candle-body { left: -72px; bottom: -22px; width: 153px; height: 198px; }
+.candle-flame {
+  left: -11px; bottom: 160px; width: 22px; height: 58px;
+  border-radius: 50% 50% 46% 46% / 74% 74% 26% 26%;
+  background: radial-gradient(ellipse at 50% 80%, #fff 0 12%, #fff3b8 26%, #ffd05e 50%, #ff942b 78%, #e25a16);
+  box-shadow: 0 0 22px 7px #ffb347a0, 0 0 80px 34px #ff8a2a4d;
+  transform-origin: 50% 100%;
+  animation: chama 3.7s ease-in-out infinite;
+}
+.candle-flame i { /* base azulada */
+  position: absolute; left: 5px; bottom: 0; width: 12px; height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(#5d7dff99, transparent 70%);
+}
+.candle-light { /* a sala escurece longe da chama */
+  position: absolute; inset: -60px;
+  background: radial-gradient(circle at calc(var(--vx) + 60px) calc(var(--vy) - 130px),
+    #ffb35259 0, #ff9a3a2e 210px, #0000 460px, #0a0402b3 960px, #080301eb 1500px);
+  animation: luz 3.7s ease-in-out infinite;
+}
+@keyframes chama {
+  0%, 100% { transform: none; }
+  12% { transform: scale(.94, 1.07) skewX(-2deg); }
+  24% { transform: scale(1.03, .96) skewX(1.5deg); }
+  41% { transform: scale(.96, 1.05) skewX(3deg); }
+  55% { transform: scale(1.05, .92) skewX(-1deg); }
+  63% { transform: scale(.98, 1.02) skewX(-3.5deg); }
+  82% { transform: scale(.95, 1.08) skewX(1deg); }
+}
+@keyframes luz {
+  0%, 100% { opacity: 1; }
+  24% { opacity: .95; } 41% { opacity: 1; } 55% { opacity: .9; } 63% { opacity: .97; }
+}
+
+.dust { position: absolute; left: var(--vx); top: calc(var(--vy) - 160px); }
+.dust i {
+  position: absolute; width: var(--s); height: var(--s);
+  border-radius: 50%;
+  background: #ffdf9e;
+  opacity: 0;
+  animation: poeira linear infinite;
+}
+@keyframes poeira {
+  20%, 70% { opacity: .55; }
+  100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+}
+
+@media (max-width: 1180px) { .props { display: none; } }
+
+@media (max-width: 960px) {
+  /* sem espaço ao lado: a vela fica atrás do livro, no alto */
+  .table, .is-reading .table { --vx: 50vw; --vy: 232px; }
+  .is-reading .candle { scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-flame, .candle-light { animation: none; }
+  .candle, .props { transition: none; }
+}

@@ -1,0 +1,100 @@
+/* O livro fechado e a abertura. Os tempos combinam com src/book/opening.ts. */
+
+.landing {
+  position: relative;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 38px;
+  padding: 24px 20px;
+  perspective: 2400px;
+}
+.landing-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; transition: opacity .3s; }
+
+.tome {
+  --alt: min(590px, calc(100vh - 165px));
+  position: relative;
+  height: var(--alt);
+  width: calc(var(--alt) * .74);
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transition: transform 1.5s cubic-bezier(.5, 0, .2, 1);
+}
+.tome > * { position: absolute; transform-origin: 0 50%; }
+
+.tome-back { /* capa de trás */
+  inset: 5px -15px -17px 5px;
+  border-radius: 5px 9px 9px 6px;
+  background: linear-gradient(#0006, #0006), var(--tex-couro) center / cover;
+  box-shadow: 26px 30px 46px 8px #000d, 10px 12px 14px #000a;
+}
+.tome-block { /* maço de folhas grossas */
+  inset: 7px -9px -11px 6px;
+  border-radius: 2px 4px 4px 3px;
+  background:
+    var(--tex-papel) 0 0 / auto no-repeat,
+    linear-gradient(90deg, transparent calc(100% - 13px), #8a6a35 0, transparent calc(100% - 9px)),
+    repeating-linear-gradient(90deg, #9c7d47 0 1px, #e6d3a3 1px 4px, #c4a76c 4px 5px) 100% 0 / 16px 100% no-repeat,
+    repeating-linear-gradient(0deg, #9c7d47 0 1px, #e6d3a3 1px 4px, #c4a76c 4px 5px);
+  background-size: calc(100% - 13px) calc(100% - 14px), auto, 16px 100%, auto;
+  filter: url(#borda-irregular);
+}
+.tome-leaf {
+  inset: 9px 4px 4px 0;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #3a1c0859, transparent 9%), var(--tex-papel);
+  box-shadow: 0 0 5px #3a1c0866;
+  transition: transform .8s cubic-bezier(.45, .05, .4, 1);
+  visibility: hidden;
+}
+.tome-cover { inset: 0; transform-style: preserve-3d; transition: transform 1.05s cubic-bezier(.55, .05, .35, 1); }
+.tome-front, .tome-inside { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 5px 8px 8px 5px; }
+.tome-front {
+  padding: 30px 30px 30px 72px;
+  background:
+    /* nervuras da lombada */
+    linear-gradient(#0000 0 12%, #ffffff24 12.4%, #ffffff0a 14%, #0009 15.6%, #0000 16.4% 34%, #ffffff24 34.4%, #ffffff0a 36%, #0009 37.6%, #0000 38.4% 61%, #ffffff24 61.4%, #ffffff0a 63%, #0009 64.6%, #0000 65.4% 83%, #ffffff24 83.4%, #ffffff0a 85%, #0009 86.6%, #0000 87.4%) 0 0 / 40px 100% no-repeat,
+    linear-gradient(90deg, #000a 0, #ffffff1f 13px, #ffffff0a 24px, #0006 36px, #000b 42px, #ffffff1c 47px, #0000 58px),
+    radial-gradient(ellipse at 8% 45%, #ffa65433, #0000 62%),
+    linear-gradient(100deg, #0000 55%, #0006),
+    var(--tex-couro) center / 100% 100%;
+  box-shadow: inset 0 0 0 1px #0008, inset 0 -3px 3px #0009, inset -3px 0 3px #0007, inset 0 2px 1px #ffffff1c, 3px 4px 5px #000a;
+}
+.tome-inside { /* verso da capa: couro virado para dentro e folha de guarda */
+  transform: rotateY(180deg);
+  background:
+    var(--tex-papel) 12px 12px / calc(100% - 12px) calc(100% - 24px) no-repeat,
+    var(--tex-couro) center / cover;
+}
+.tome-frame { /* filete gravado no couro */
+  height: 100%;
+  display: grid; place-items: center;
+  border: 1.5px solid #b98a3c8c;
+  outline: 3px double #1a0a04b3;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 1px #0007, inset 0 0 0 1px #0007;
+}
+.tome h1 {
+  max-width: 100%;
+  color: var(--ouro);
+  font: 600 calc(var(--alt) * .072)/1.1 var(--gotica);
+  text-align: center;
+  text-shadow: 0 -1px 0 #000c, 0 1px 1px #ffe9b340;
+}
+
+/* --- Abertura: a capa vira, as folhas correm e o livro cresce até o tamanho de leitura --- */
+.is-opening { position: fixed; inset: 0; }
+.is-opening .landing-actions { opacity: 0; pointer-events: none; }
+.is-opening .tome { transform: translate(var(--dx), var(--dy)) scale(var(--sx), var(--sy)); }
+.is-opening .tome-cover { transform: rotateY(-180deg); }
+.is-opening .tome-leaf { visibility: visible; transform: rotateY(-179.5deg); transition-delay: calc(.4s + .18s * var(--i)); }
+.tome-back  { transform: translateZ(-3px); }
+.tome-cover { transform: translateZ(3px); }
+/* a luz e a poeira param durante a abertura, para sobrar fôlego para as folhas */
+.is-turning .candle-light, .is-turning .dust i { animation-play-state: paused; }
+.is-still, .is-still * { transition: none !important; }
+
+@media (max-width: 960px) {
+  .landing { justify-content: flex-start; padding-top: 244px; }
+  .tome { --alt: max(280px, min(540px, calc(100vh - 372px), calc((100vw - 60px) / .74))); }
+  .tome-front { padding: 22px 20px 22px 58px; }
+}

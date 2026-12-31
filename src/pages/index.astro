@@ -1,0 +1,22 @@
+---
+import ClosedBook from '~/components/book/ClosedBook.astro';
+import OpenBook from '~/components/book/OpenBook.astro';
+import QuickVersion from '~/components/book/QuickVersion.astro';
+import Table from '~/components/scene/Table.astro';
+import Base from '~/layouts/Base.astro';
+import '~/styles/scene.css';
+import '~/styles/closed-book.css';
+import '~/styles/open-book.css';
+import '~/styles/content.css';
+import '~/styles/quick-version.css';
+---
+
+<Base>
+  <Table />
+  <ClosedBook />
+  <OpenBook />
+  <QuickVersion />
+  <script>
+    import '~/book';
+  </script>
+</Base>

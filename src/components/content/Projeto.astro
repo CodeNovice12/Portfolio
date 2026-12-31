@@ -1,0 +1,45 @@
+---
+import { getEntry, render } from 'astro:content';
+import Desenho from './Desenho.astro';
+import Links from './Links.astro';
+import Nota from './Nota.astro';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const projeto = await getEntry('projetos', id);
+if (!projeto) throw new Error(`Projeto não encontrado: src/content/projetos/${id}.md`);
+
+const { missao, titulo, ficha, tecnologias, links, desenho } = projeto.data;
+const { Content } = await render(projeto);
+
+const linhas = Object.entries(ficha);
+if (tecnologias.length) linhas.push(['Tecnologias', tecnologias.join(', ')]);
+---
+
+{desenho ? (
+  <div class="plate">
+    <p class="plate-label">Missão {missao}</p>
+    <h3>{titulo}</h3>
+    <div class="plate-top">
+      <dl>
+        {linhas.map(([rotulo, valor]) => <div><dt>{rotulo}</dt><dd>{valor}</dd></div>)}
+      </dl>
+      <Desenho nome={desenho.arquivo} descricao={desenho.descricao} width={300} height={210} />
+    </div>
+    <Content />
+    {links.length > 0 && (
+      <div class="plate-foot">
+        <Links links={links} />
+        <span class="seal" aria-hidden="true">&lt;/&gt;</span>
+      </div>
+    )}
+  </div>
+) : (
+  <Nota titulo={`Missão ${missao} — ${titulo}`} ficha={Object.fromEntries(linhas)}>
+    <Content />
+    <Links links={links} />
+  </Nota>
+)}

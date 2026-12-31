@@ -1,0 +1,21 @@
+---
+import Candle from './Candle.astro';
+import Inkwell from './Inkwell.astro';
+import PocketWatch from './PocketWatch.astro';
+import SharedDefs from './SharedDefs.astro';
+---
+
+<SharedDefs />
+
+<!-- A mesa, a vela e os objetos, sempre ao fundo -->
+<div class="table" aria-hidden="true">
+  <div class="props">
+    <div class="paper paper-a"></div>
+    <div class="paper paper-b"></div>
+    <PocketWatch />
+    <Inkwell />
+  </div>
+  <Candle />
+  <div class="candle-light"></div>
+  <div class="dust" id="dust"></div>
+</div>

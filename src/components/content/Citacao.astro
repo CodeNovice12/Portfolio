@@ -1,0 +1,12 @@
+---
+interface Props {
+  autor?: string;
+}
+
+const { autor } = Astro.props;
+---
+
+<blockquote class="quote">
+  <p>&ldquo;<slot />&rdquo;</p>
+  {autor && <cite>{autor}</cite>}
+</blockquote>

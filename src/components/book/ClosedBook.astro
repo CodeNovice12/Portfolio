@@ -1,0 +1,21 @@
+---
+const LOOSE_LEAVES = 4; // folhas que correm na abertura
+---
+
+<main class="landing" id="landing">
+  <div class="tome" id="tome">
+    <div class="tome-back"></div>
+    <div class="tome-block"></div>
+    {Array.from({ length: LOOSE_LEAVES }, (_, i) => <div class="tome-leaf" style={`--i:${i}`} />)}
+    <div class="tome-cover">
+      <div class="tome-front">
+        <div class="tome-frame"><h1>Crônicas de um Desenvolvedor</h1></div>
+      </div>
+      <div class="tome-inside"></div>
+    </div>
+  </div>
+  <div class="landing-actions">
+    <button type="button" class="btn btn-solid" id="openBtn">Abrir o livro</button>
+    <button type="button" class="btn" id="quickBtn">Versão rápida</button>
+  </div>
+</main>
