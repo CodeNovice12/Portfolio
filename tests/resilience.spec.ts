@@ -11,18 +11,6 @@ test.describe('sem JavaScript', () => {
   });
 });
 
-test.describe('sem a biblioteca de virar página', () => {
-  test.use({ viewport: DESKTOP });
-
-  test('o livro abre em texto corrido', async ({ page }) => {
-    await page.route('**/page-flip*.js', r => r.abort());
-    const book = new Book(page);
-    await book.goto();
-    await book.open();
-    await expect(book.reader).toHaveClass(/is-scroll/);
-  });
-});
-
 /* Limites do que o visitante baixa ao entrar. Passou? Veja o que cresceu antes de aumentar. */
 for (const [device, viewport, limit] of [['computador', DESKTOP, 400], ['celular', PHONE, 350]] as const) {
   test.describe(`peso no ${device}`, () => {

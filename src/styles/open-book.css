@@ -17,7 +17,7 @@
 
 /* Leitura */
 .reader { position: relative; min-height: 100vh; }
-.is-flip { padding: 30px 78px 8px 158px; animation: surgir .35s ease-out; }
+.is-flip { overflow: clip; padding: 30px 78px 8px 158px; animation: surgir .35s ease-out; }
 @keyframes surgir { from { opacity: 0; } }
 .is-flip .reader-stage { position: relative; z-index: 0; margin: 0 auto; }
 .is-scroll .binding, .is-scroll .ribbon { display: none; }
@@ -31,19 +31,47 @@
   box-shadow: inset 0 0 0 1px #000a, inset 0 2px 1px #ffffff26, 16px 30px 50px 10px #000d, 6px 8px 12px #000a;
 }
 .binding::before {
-  content: ''; inset: 9px 9px 10px;
+  content: '';
+  /* folhas já lidas à esquerda, por ler à direita: --lido vai de 0 a 1 */
+  inset: 9px calc(8px + 9px * var(--lido, 0)) 10px calc(17px - 9px * var(--lido, 0));
+  transition: inset 1s;
   background:
     repeating-linear-gradient(0deg, #a5864f 0 1px, #ead8aa 1px 4px, #cbb077 4px 5px) 0 100% / 100% 12px no-repeat,
     repeating-linear-gradient(90deg, #a5864f 0 1px, #ead8aa 1px 4px, #cbb077 4px 5px);
   filter: url(#borda-irregular);
 }
-.ribbon { /* fita marcadora de couro */
-  position: absolute; z-index: 3; left: calc(50% + 22px); bottom: -22px;
+.ribbon { /* fita marcadora de couro, presa entre as folhas: só a ponta aparece */
+  position: absolute; z-index: -1; left: calc(50% + 4px); bottom: -34px;
   width: 20px; height: 104px;
   background: linear-gradient(90deg, #0008, #ffffff1f 35%, #0006), var(--tex-couro) 30% 30%;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%);
   pointer-events: none;
 }
+
+/* Páginas à mostra e folhas em movimento (src/book/turner.ts) */
+.pages { position: relative; perspective: 2600px; perspective-origin: 50% 45%; }
+.pages .sheet { position: absolute; top: 0; width: 50%; height: 100%; }
+.pages > .sheet--right { left: 50%; }
+.leaves, .leaf { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.leaf { left: 50%; }
+.leaf-strip { position: absolute; left: 0; top: 0; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.leaf-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.leaf-face--back { transform: rotateY(180deg); }
+.leaf-face .sheet { width: var(--folha); }
+.leaf-light { position: absolute; inset: 0; }
+/* Com a folha no ar, o que está à mostra é a página de baixo: um clique nela seria engano. */
+.is-turning .sheet { pointer-events: none; }
+
+.cast { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; pointer-events: none; }
+.cast--right { left: 50%; }
+.cast i { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+.cast--left i { transform-origin: 100% 50%; background: linear-gradient(270deg, #1f0d0480 60%, #1f0d0400); }
+.cast--right i { transform-origin: 0 50%; background: linear-gradient(90deg, #1f0d0480 60%, #1f0d0400); }
+
+.page-edge { position: absolute; top: 0; width: 46px; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+.page-edge:active { cursor: grabbing; }
+.page-edge--left { left: 0; }
+.page-edge--right { right: 0; }
 
 .is-flip .art { max-width: 17em; margin-bottom: .7em; }
 .is-flip .sheet { padding: 2em 3em 3em; font-size: var(--letra, 20px); } /* --letra: src/book/measures.ts */
@@ -88,4 +116,7 @@
   .is-flip .tabs button { padding-block: 7px; }
 }
 
-@media (prefers-reduced-motion: reduce) { .is-flip { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-flip { animation: none; }
+  .binding::before { transition: none; }
+}

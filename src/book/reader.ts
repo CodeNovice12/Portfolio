@@ -1,6 +1,7 @@
 /* O livro aberto: monta as páginas, navega e mostra a posição. */
+import { deckle } from './deckle';
 import { byId } from './dom';
-import { canFlip, reduceMotion, spread } from './measures';
+import { canFlip, isAnimated, spread } from './measures';
 import { createTurner, type Turner } from './turner';
 
 const reader = byId('reader');
@@ -13,8 +14,8 @@ const nextBtn = byId<HTMLButtonElement>('nextBtn');
 
 const TAB_BAR = 90; // altura das abas fixas no texto corrido
 
-/* As páginas como vieram do HTML. Cada montagem usa cópias, porque a virada
-   deixa estilos próprios nos elementos. */
+/* As páginas como vieram do HTML. Cada montagem usa cópias, com a borda e o
+   tamanho daquela tela. */
 const originals = [...book.querySelectorAll<HTMLElement>('.sheet')];
 originals.forEach((sheet, i) => {
   sheet.classList.add(i % 2 === 0 ? 'sheet--left' : 'sheet--right');
@@ -47,6 +48,8 @@ function showPosition(current: number) {
     }
   }
   if (!turner) return;
+  // o maço de folhas passa de um lado para o outro (styles/open-book.css)
+  stage.style.setProperty('--lido', (page / (originals.length - 2)).toFixed(3));
   status.textContent = `${page + 1} e ${page + 2} de ${originals.length}`;
   previousBtn.disabled = page === 0;
   nextBtn.disabled = page + 2 >= originals.length;
@@ -54,8 +57,7 @@ function showPosition(current: number) {
 
 export function goTo(target: number) {
   if (turner) {
-    turner.show(leftOf(target));
-    showPosition(leftOf(target));
+    turner.turnTo(leftOf(target), isAnimated());
     return;
   }
   if (target === 0) window.scrollTo(0, 0);
@@ -64,15 +66,8 @@ export function goTo(target: number) {
 }
 
 export function turn(step: 1 | -1) {
-  if (!turner) return;
-  if (reduceMotion.matches) {
-    const target = page + step * 2;
-    if (target >= 0 && target < originals.length) goTo(target);
-  } else if (step > 0) {
-    turner.next();
-  } else {
-    turner.previous();
-  }
+  const target = page + step * 2;
+  if (turner && target >= 0 && target < originals.length) goTo(target);
 }
 
 export function clear() {
@@ -98,9 +93,17 @@ export function build(startAt = page) {
 
   const { width, height, fontSize } = spread();
   stage.style.width = `${width * 2}px`;
+  stage.style.setProperty('--folha', `${width}px`);
   stage.style.setProperty('--letra', `${fontSize.toFixed(2)}px`);
+  sheets.forEach((sheet, i) => { sheet.style.clipPath = deckle(i, width, height); });
   turner = createTurner({
-    parent: book, sheets, width, height, startPage: leftOf(startAt), onTurn: showPosition,
+    parent: book,
+    sheets,
+    width,
+    height,
+    startPage: leftOf(startAt),
+    playful: isAnimated(),
+    onTurn: showPosition,
   });
   showPosition(leftOf(startAt));
 }

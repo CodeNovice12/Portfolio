@@ -1,26 +1,22 @@
 /* Liga as partes: da capa fechada à leitura, e de volta. */
 import { byId } from './dom';
 import { raiseDust } from './dust';
-import { fitsBook, isAnimated, layoutKey } from './measures';
+import { isAnimated, layoutKey } from './measures';
 import { cancelOpening, hideCover, playOpening, showCover } from './opening';
 import './quick-version';
 import * as reader from './reader';
-import { loadTurner } from './turner';
 
 const landing = byId('landing');
 const section = byId('reader');
 const openBtn = byId('openBtn');
 const closeBtn = byId('closeBtn');
 
-type Phase = 'closed' | 'loading' | 'opening' | 'reading';
+type Phase = 'closed' | 'opening' | 'reading';
 let phase: Phase = 'closed';
 let layout = '';
 
-async function open() {
+function open() {
   if (phase !== 'closed') return;
-  phase = 'loading';
-  if (fitsBook()) await loadTurner();
-  if (phase !== 'loading') return; // fechou enquanto carregava
   if (!isAnimated()) {
     read(false);
     return;
@@ -71,13 +67,11 @@ document.addEventListener('keydown', e => {
 let resizeTimer: number | undefined;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = window.setTimeout(async () => {
-    if (fitsBook()) await loadTurner();
+  resizeTimer = window.setTimeout(() => {
     if (phase !== 'reading' || layoutKey() === layout) return;
     layout = layoutKey();
     reader.build();
   }, 150);
 });
 
-/* Adianta o download no computador, para o clique abrir na hora. */
-if (fitsBook()) loadTurner().then(() => isAnimated() && raiseDust());
+if (isAnimated()) raiseDust();
