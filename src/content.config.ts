@@ -20,6 +20,8 @@ const capitulos = defineCollection({
   }),
 });
 
+const desenho = z.object({ arquivo: z.string(), descricao: z.string() });
+
 const projetos = defineCollection({
   loader: markdown('projetos'),
   schema: z.object({
@@ -29,9 +31,20 @@ const projetos = defineCollection({
     tecnologias: z.array(z.string()).default([]),
     links: z.array(z.object({ texto: z.string(), url: z.url() })).default([]),
     /* Com desenho, o projeto ganha a página ilustrada. */
-    desenho: z.object({ arquivo: z.string(), descricao: z.string() }).optional(),
+    desenho: desenho.optional(),
     /* Com versaoRapida, ele aparece também no resumo da capa. */
     versaoRapida: z.object({ ordem: z.number(), nome: z.string(), resumo: z.string() }).optional(),
+  }),
+});
+
+/* A história completa de um projeto, em /projetos/nome-do-arquivo. */
+const relatos = defineCollection({
+  loader: markdown('relatos'),
+  schema: z.object({
+    ordem: z.number(),
+    resumo: z.string(),
+    /* Só quando o projeto não tem desenho no livro. */
+    desenho: desenho.optional(),
   }),
 });
 
@@ -40,6 +53,7 @@ const registro = z.object({ titulo: z.string(), ficha });
 export const collections = {
   capitulos,
   projetos,
+  relatos,
   experiencias: defineCollection({ loader: markdown('experiencias'), schema: registro }),
   estudos: defineCollection({ loader: markdown('estudos'), schema: registro }),
 };

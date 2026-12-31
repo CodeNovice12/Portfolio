@@ -1,0 +1,60 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Desenho from '~/components/content/Desenho.astro';
+import Links from '~/components/content/Links.astro';
+import Table from '~/components/scene/Table.astro';
+import { SITE } from '~/config/site';
+import Base from '~/layouts/Base.astro';
+import '~/styles/scene.css';
+import '~/styles/tale.css';
+
+/* Um endereço para cada arquivo de src/content/relatos. O nome do arquivo é o do projeto. */
+export async function getStaticPaths() {
+  const relatos = (await getCollection('relatos')).sort((a, b) => a.data.ordem - b.data.ordem);
+  const paginas = await Promise.all(relatos.map(async relato => {
+    const projeto = await getEntry('projetos', relato.id);
+    if (!projeto) throw new Error(`O relato ${relato.id} não tem projeto em src/content/projetos.`);
+    return { relato, projeto };
+  }));
+  return paginas.map(pagina => ({
+    params: { id: pagina.relato.id },
+    props: { ...pagina, outros: paginas.filter(outra => outra !== pagina) },
+  }));
+}
+
+const { relato, projeto, outros } = Astro.props;
+const { missao, titulo, ficha, tecnologias, links } = projeto.data;
+const desenho = relato.data.desenho ?? projeto.data.desenho;
+const { Content } = await render(relato);
+---
+
+<Base title={`${titulo} | ${SITE.author}`} description={relato.data.resumo} class="is-reading">
+  <Table />
+  <main class="tale">
+    <a class="tale-back" href={`/#${projeto.id}`}>Voltar ao livro</a>
+    <article>
+      <header>
+        <p class="tale-label">Missão {missao}</p>
+        <h1>{titulo}</h1>
+        <p class="tale-lead">{relato.data.resumo}</p>
+        <div class="tale-card">
+          <dl>
+            {Object.entries(ficha).map(([rotulo, valor]) => <div><dt>{rotulo}</dt><dd>{valor}</dd></div>)}
+            <div><dt>Tecnologias</dt><dd>{tecnologias.join(', ')}</dd></div>
+          </dl>
+          {desenho && <Desenho nome={desenho.arquivo} descricao={desenho.descricao} width={300} height={210} />}
+        </div>
+        <Links links={links} />
+      </header>
+      <Content />
+      <nav class="tale-more" aria-labelledby="outros">
+        <h2 id="outros">Outros relatos</h2>
+        <ul>
+          {outros.map(outro => (
+            <li><a href={`/projetos/${outro.projeto.id}/`}>{outro.projeto.data.titulo}</a>: {outro.relato.data.resumo}</li>
+          ))}
+        </ul>
+      </nav>
+    </article>
+  </main>
+</Base>

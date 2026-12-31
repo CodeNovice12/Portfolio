@@ -55,6 +55,11 @@ function showPosition(current: number) {
   nextBtn.disabled = page + 2 >= originals.length;
 }
 
+/* A página de um projeto, pelo nome do arquivo dele. -1 se não existe. */
+export const pageOf = (project: string) =>
+  originals.findIndex(sheet =>
+    [...sheet.querySelectorAll<HTMLElement>('[data-projeto]')].some(el => el.dataset.projeto === project));
+
 export function goTo(target: number) {
   if (turner) {
     turner.turnTo(leftOf(target), isAnimated());

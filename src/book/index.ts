@@ -26,12 +26,12 @@ function open() {
   document.body.classList.add('is-reading');
 }
 
-function read(animated: boolean) {
+function read(animated: boolean, page = 0) {
   phase = 'reading';
   document.body.classList.add('is-reading');
   layout = layoutKey();
   section.hidden = false;
-  reader.build(0);
+  reader.build(page);
   closeBtn.focus({ preventScroll: true });
   hideCover(animated);
 }
@@ -41,6 +41,7 @@ function close() {
   const wasReading = phase === 'reading';
   phase = 'closed';
   cancelOpening();
+  if (location.hash) history.replaceState(null, '', location.pathname);
   reader.clear();
   section.hidden = true;
   document.body.classList.remove('is-reading');
@@ -73,5 +74,15 @@ window.addEventListener('resize', () => {
     reader.build();
   }, 150);
 });
+
+/* Ida e volta aos relatos: o endereço guarda o projeto, e "/#projeto" abre o livro nele. */
+section.addEventListener('click', e => {
+  const link = (e.target as Element).closest('a[href^="/projetos/"]');
+  const project = link?.closest<HTMLElement>('[data-projeto]')?.dataset.projeto;
+  if (project) history.replaceState(null, '', `#${project}`);
+});
+
+const linked = reader.pageOf(location.hash.slice(1));
+if (linked >= 0) read(false, linked);
 
 if (isAnimated()) raiseDust();

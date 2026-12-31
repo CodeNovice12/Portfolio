@@ -1,10 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
+import { linksDoProjeto } from '~/config/relatos';
 import { CONTACTS, RESUME_URL } from '~/config/site';
 import Links from '../content/Links.astro';
 
-const projects = (await getCollection('projetos'))
-  .flatMap(({ data }) => data.versaoRapida ? [{ ...data, ...data.versaoRapida }] : [])
+const projects = (await Promise.all((await getCollection('projetos')).map(async ({ id, data }) =>
+  data.versaoRapida ? [{ ...data, ...data.versaoRapida, links: await linksDoProjeto(id, data.links) }] : [])))
+  .flat()
   .sort((a, b) => a.ordem - b.ordem);
 
 const contacts = [

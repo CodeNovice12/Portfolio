@@ -348,3 +348,21 @@ b += (
     + P("M14 186l14-20 14 20M30 176l9-12 16 22")
 )
 svg("rotas", w, h, b, 1.6)
+# encomendas: calendário com um dia marcado e um bolo
+b = F("M26 34h132v136H26z") + K("M26 34h132v22H26z") + P("M52 26v16M92 26v16M132 26v16", stroke_width=3)
+for i in range(5):
+    for j in range(4):
+        b += P(f"M{34 + i * 24} {66 + j * 25}h18v17h-18z", stroke_width=0.8)
+b += P("M108 118l6 8 14-20", stroke_width=3) + C(117, 116, 15, stroke_width=1.6)
+b += (
+    F("M182 128h92v42h-92z")
+    + F("M196 96h64v32h-64z")
+    + P("M182 138q8 12 15 0q8 12 16 0q8 12 15 0q8 12 16 0q8 12 15 0q8 12 15 0")
+    + P("M196 104q8 10 16 0q8 10 16 0q8 10 16 0q8 10 16 0")
+    + F("M172 170h112q-6 12-24 12h-64q-18 0-24-12z")
+    + F("M216 92q12-16 24 0q-2 6-12 6t-12-6z")
+    + P("M228 84q2-10 10-12")
+    + hatch(256, 142, 16, 24, 5, 3)
+    + hatch(248, 110, 10, 16, 4, 3)
+)
+svg("encomendas", w, h, b, 1.5)

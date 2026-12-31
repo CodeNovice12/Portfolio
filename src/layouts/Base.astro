@@ -9,6 +9,19 @@ import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/grenze-gotisch/latin-600.css';
 import '~/styles/base.css';
 import { SITE } from '~/config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  class?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  class: className,
+} = Astro.props;
+const shareDescription = Astro.props.description ?? SITE.shareDescription;
 ---
 
 <!doctype html>
@@ -16,13 +29,13 @@ import { SITE } from '~/config/site';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{SITE.title}</title>
-    <meta name="description" content={SITE.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta name="author" content={SITE.author} />
     <meta name="theme-color" content="#1d100a" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:title" content={SITE.title} />
-    <meta property="og:description" content={SITE.shareDescription} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={shareDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:locale" content="pt_BR" />
@@ -33,7 +46,7 @@ import { SITE } from '~/config/site';
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
+  <body class={className}>
     <slot />
   </body>
 </html>

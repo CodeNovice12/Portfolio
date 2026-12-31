@@ -10,6 +10,7 @@ Meu portfólio em forma de livro medieval: a capa abre sobre a mesa, à luz de v
 
 - **No computador**, o livro abre e as páginas viram, por botão, aba, teclado ou puxando a folha pela borda.
 - **No celular**, o mesmo conteúdo vira texto corrido, fácil de ler com o polegar.
+- **Relatos** contam a história completa dos projetos principais, cada um com endereço próprio.
 - **Versão rápida** resume três projetos e o contato para quem tem pouco tempo.
 - **Sem JavaScript**, o livro inteiro continua legível.
 
@@ -21,7 +22,7 @@ Meu portfólio em forma de livro medieval: a capa abre sobre a mesa, à luz de v
 
 ```
 src/
-  content/       os textos: capítulos, projetos, experiências e estudos
+  content/       os textos: capítulos, projetos, relatos, experiências e estudos
   components/
     scene/       a mesa, a vela e os objetos
     book/        capa, livro aberto e versão rápida
@@ -64,6 +65,7 @@ npm run dev
 ## Mudar o conteúdo
 
 - **Projeto:** crie um arquivo em `src/content/projetos/` e chame `<Projeto id="nome-do-arquivo" />` no capítulo. O build avisa se faltar um campo.
+- **Relato:** crie em `src/content/relatos/` um arquivo com o mesmo nome do projeto. A página e os links aparecem sozinhos.
 - **Capítulo:** os arquivos de `src/content/capitulos/` seguem o número do nome. Cada `<Pagina>` é uma face do livro, e o total precisa ser par.
 - **Contato e currículo:** `src/config/site.ts`.
 - **Imagem de compartilhamento:** mudou a capa? Rode `node scripts/share-image.mjs` com o `npm run preview` aberto.
