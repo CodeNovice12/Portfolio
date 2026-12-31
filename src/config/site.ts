@@ -8,6 +8,8 @@ export const SITE = {
   author: 'Lucas Medeiros',
   description: 'Portfólio de Lucas Medeiros, desenvolvedor Full Stack especializado em dados, web e IA.',
   shareDescription: 'Portfólio interativo — uma jornada contada em código.',
+  /* A imagem é public/compartilhar.jpg, gerada por scripts/share-image.mjs. */
+  shareImageAlt: 'Livro de couro sobre uma mesa de madeira, à luz de vela: Crônicas de um Desenvolvedor.',
 };
 
 /* Aparecem na Versão rápida e na última página do livro. */
