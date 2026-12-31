@@ -85,6 +85,7 @@ test.describe('no computador', () => {
     const dialog = page.getByRole('dialog', { name: 'Versão rápida' });
     await expect(dialog.locator('.project')).toHaveCount(3);
     await expect(dialog.getByRole('link', { name: 'GitHub' })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'LinkedIn' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   });
