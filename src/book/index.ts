@@ -23,7 +23,7 @@ function open() {
   }
   phase = 'opening';
   putAway(); // se o livro ainda estava fechando
-  playOpening(() => read(true));
+  playOpening(reader.firstLeaves(), () => read(true));
   document.body.classList.add('is-reading');
 }
 
@@ -53,10 +53,10 @@ function close() {
   if (location.hash) history.replaceState(null, '', location.pathname);
   window.scrollTo(0, 0);
   const clearTable = () => document.body.classList.remove('is-reading');
-  const pages = wasReading && isAnimated() ? reader.openPages() : null;
-  if (pages) {
+  const leaves = wasReading && isAnimated() ? reader.openLeaves() : null;
+  if (leaves) {
     section.classList.add('is-leaving');
-    playClosing({ pages, onHandOver: putAway, onCandle: clearTable });
+    playClosing({ leaves, onHandOver: putAway, onCandle: clearTable });
   } else {
     putAway();
     clearTable();

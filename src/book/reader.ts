@@ -12,6 +12,9 @@ const status = byId('pageStatus');
 const previousBtn = byId<HTMLButtonElement>('prevBtn');
 const nextBtn = byId<HTMLButtonElement>('nextBtn');
 
+const titlePage = byId<HTMLTemplateElement>('titlePage');
+
+const MOVING_LEAVES = 4; // no máximo, ao fechar
 const TAB_BAR = 90; // altura das abas fixas no texto corrido
 
 /* As páginas como vieram do HTML. Cada montagem usa cópias, com a borda e o
@@ -75,18 +78,34 @@ export function turn(step: 1 | -1) {
   if (turner && target >= 0 && target < originals.length) goTo(target);
 }
 
-/* Cópias da dupla aberta, para o livro fechar com ela. null no texto corrido. */
-export function openPages() {
-  if (!turner) return null;
+/* As páginas que se mexem quando o livro abre ou fecha: a da direita fica, e cada folha tem frente e verso. */
+export interface Leaves {
+  right: HTMLElement;
+  /* Da folha de cima, à esquerda do livro aberto, para a de baixo. */
+  turning: { front: HTMLElement; back: HTMLElement }[];
+}
+
+/* Cópias das folhas do começo do livro até a dupla que começa em left. */
+function leavesUpTo(left: number): Leaves {
   const { width, height } = spread();
   const copy = (n: number) => {
-    const sheet = originals[n]!.cloneNode(true) as HTMLElement;
+    const sheet = n < 0
+      ? titlePage.content.firstElementChild!.cloneNode(true) as HTMLElement
+      : originals[n]!.cloneNode(true) as HTMLElement;
     sheet.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-    sheet.style.clipPath = deckle(n, width, height);
+    sheet.style.clipPath = deckle(Math.max(n, 0), width, height);
     return sheet;
   };
-  return { left: copy(page), right: copy(page + 1) };
+  const count = Math.min(MOVING_LEAVES, left / 2 + 1);
+  const turning = Array.from({ length: count }, (_, i) => left - i * 2)
+    .map(n => ({ front: copy(n - 1), back: copy(n) }));
+  return { right: copy(left + 1), turning };
 }
+
+export const firstLeaves = () => leavesUpTo(0);
+
+/* null no texto corrido, que fecha sem animação. */
+export const openLeaves = () => (turner ? leavesUpTo(page) : null);
 
 export function clear() {
   turner?.destroy();

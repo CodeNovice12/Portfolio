@@ -39,7 +39,8 @@ test('o livro fecha com a dupla que estava aberta e não deixa cópias', async (
   await book.next.click();
   await book.expectSpread(3);
   await book.close.click();
-  await expect(page.locator('.tome-page .folio')).toHaveText(['4', '3']);
+  // a da direita e, folha por folha, frente e verso; a folha de rosto não tem número
+  await expect(page.locator('.tome-page .folio')).toHaveText(['4', '2', '3', '1']);
   await expect(page.locator('.tome-page')).toHaveCount(0);
   await expect(book.reader).toBeHidden();
   await expect(page.locator('body')).not.toHaveClass(/is-reading|is-turning/);
@@ -60,4 +61,26 @@ test('dá para reabrir enquanto o livro fecha', async ({ page }) => {
     await expect(book.close).toBeVisible();
     await expect(page.locator('body')).toHaveClass(/is-reading/);
   }
+});
+
+test('o texto já está nas páginas enquanto o livro abre', async ({ page }) => {
+  const book = new Book(page);
+  await book.goto();
+  await book.cover.click();
+  const faces = page.locator('.tome-page');
+  await expect(faces).toHaveText([/Ao longo dessa caminhada/, /Crônicas de um Desenvolvedor\s*Lucas Medeiros/, /Toda grande história/]);
+
+  // ao fim da virada, cada página está onde a leitura vai mostrar a mesma página
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    document.querySelector('.tome')!.getAnimations({ subtree: true }).forEach(a => { if (a instanceof CSSTransition) a.finish(); });
+  });
+  const title = (root: string) => page.locator(`${root} .page-title`).first().evaluate(el => {
+    const { left, top, width } = el.getBoundingClientRect();
+    return [left, top, width];
+  });
+  const before = await title('.tome-page');
+  await expect(book.close).toBeVisible();
+  const after = await title('#reader');
+  before.forEach((value, i) => expect(Math.abs(value - after[i]!)).toBeLessThan(3));
 });

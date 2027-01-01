@@ -1,10 +1,11 @@
-/* A capa que gira, as folhas que correm e o livro que cresce até o tamanho de leitura.
-   Para fechar, o caminho de volta, com a dupla que estava aberta virando junto.
+/* A capa gira, a folha de rosto vira e o livro cresce até o tamanho de leitura.
+   Para fechar, o caminho de volta. As folhas são cópias das páginas: o texto já está nelas.
    O movimento está em styles/closed-book.css; aqui ficam o alvo e os tempos. */
 import { byId } from './dom';
 import { spread } from './measures';
+import type { Leaves } from './reader';
 
-const DURATION = 1900;
+const DURATION = 1550;
 const FADE = 350;
 const CLOSING = { handOver: 220, candle: 500, total: 1700 };
 
@@ -14,12 +15,18 @@ const tome = byId('tome');
 let timers: number[] = [];
 const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
 
-export function cancelOpening() {
+function stop() {
   timers.forEach(clearTimeout);
   timers = [];
   document.body.classList.remove('is-turning');
   landing.classList.remove('is-closing');
-  tome.querySelectorAll('.tome-page').forEach(page => page.remove());
+}
+
+const clearPages = () => tome.querySelectorAll('.tome-page').forEach(page => page.remove());
+
+export function cancelOpening() {
+  stop();
+  clearPages();
 }
 
 /* Leva o livro fechado até a posição e o tamanho do livro aberto. */
@@ -40,11 +47,37 @@ function still(change: () => void) {
   landing.classList.remove('is-still');
 }
 
-export function playOpening(onEnd: () => void) {
+/* Põe no livro fechado as páginas do livro aberto, no mesmo lugar e tamanho. */
+function lay({ right, turning }: Leaves) {
+  const { width, height, fontSize } = spread();
+  tome.style.setProperty('--folha', `${width}px`);
+  tome.style.setProperty('--altura', `${height}px`);
+  tome.style.setProperty('--letra', `${fontSize.toFixed(2)}px`);
+  const page = (sheet: HTMLElement, kind = '', i = 0) => {
+    const element = document.createElement('div');
+    element.className = `tome-page is-flip ${kind}`;
+    element.style.setProperty('--i', String(i));
+    element.inert = true;
+    element.append(sheet);
+    return element;
+  };
+  tome.querySelector('.tome-block')!.after(
+    page(right),
+    ...turning.flatMap(({ front, back }, i) => [
+      page(front, 'tome-face', i),
+      page(back, 'tome-face tome-face--back', i),
+    ]),
+  );
+}
+
+export function playOpening(leaves: Leaves, onEnd: () => void) {
   cancelOpening();
   landing.classList.remove('is-opening');
   window.scrollTo(0, 0);
-  still(aim); // mede o livro parado, mesmo que ele ainda esteja fechando
+  still(() => { // mede o livro parado, mesmo que ele ainda esteja fechando
+    aim();
+    lay(leaves);
+  });
   landing.classList.add('is-opening');
   document.body.classList.add('is-turning');
   later(onEnd, DURATION);
@@ -52,9 +85,13 @@ export function playOpening(onEnd: () => void) {
 
 /* A capa só sai depois que o livro aberto aparece por cima dela. */
 export function hideCover(animated: boolean) {
-  cancelOpening();
-  if (animated) later(() => { landing.hidden = true; }, FADE);
-  else landing.hidden = true;
+  stop();
+  const hide = () => {
+    landing.hidden = true;
+    clearPages();
+  };
+  if (animated) later(hide, FADE);
+  else hide();
 }
 
 export function showCover() {
@@ -63,34 +100,20 @@ export function showCover() {
   landing.classList.remove('is-opening');
 }
 
-/* Põe uma página do livro aberto no livro que vai fechar, no mesmo lugar e tamanho. */
-function lay(sheet: HTMLElement, side: 'left' | 'right') {
-  const page = document.createElement('div');
-  page.className = `tome-page tome-page--${side} is-flip`;
-  page.inert = true;
-  page.append(sheet);
-  tome.querySelector('.tome-block')!.after(page);
-}
-
 interface Closing {
-  pages: { left: HTMLElement; right: HTMLElement };
+  leaves: Leaves;
   onHandOver(): void; // o livro de leitura já pode sair
   onCandle(): void; // a vela e os objetos voltam ao lugar
 }
 
 /* As folhas voltam, a capa cai por cima e o livro retorna ao centro da mesa. */
-export function playClosing({ pages, onHandOver, onCandle }: Closing) {
+export function playClosing({ leaves, onHandOver, onCandle }: Closing) {
   cancelOpening();
   landing.hidden = false;
   still(() => {
     landing.classList.remove('is-opening');
     aim();
-    const { width, height, fontSize } = spread();
-    tome.style.setProperty('--folha', `${width}px`);
-    tome.style.setProperty('--altura', `${height}px`);
-    tome.style.setProperty('--letra', `${fontSize.toFixed(2)}px`);
-    lay(pages.left, 'left');
-    lay(pages.right, 'right');
+    lay(leaves);
     landing.classList.add('is-opening', 'is-closing');
   });
   document.body.classList.add('is-turning');

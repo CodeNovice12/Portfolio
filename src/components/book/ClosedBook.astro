@@ -1,12 +1,11 @@
 ---
-const LOOSE_LEAVES = 4; // folhas que correm na abertura
+import { SITE } from '~/config/site';
 ---
 
 <main class="landing" id="landing">
   <div class="tome" id="tome">
     <div class="tome-back"></div>
     <div class="tome-block"></div>
-    {Array.from({ length: LOOSE_LEAVES }, (_, i) => <div class="tome-leaf" style={`--i:${i}`} />)}
     <div class="tome-cover">
       <div class="tome-front">
         <div class="tome-frame"><h1>Crônicas de um Desenvolvedor</h1></div>
@@ -19,3 +18,11 @@ const LOOSE_LEAVES = 4; // folhas que correm na abertura
     <button type="button" class="btn" id="quickBtn">Versão rápida</button>
   </div>
 </main>
+
+<!-- A folha de rosto: aparece só enquanto o livro abre e fecha (src/book/reader.ts) -->
+<template id="titlePage">
+  <article class="sheet sheet--right title-page">
+    <p class="title-page-name">Crônicas de um Desenvolvedor</p>
+    <p class="title-page-author">{SITE.author}</p>
+  </article>
+</template>
