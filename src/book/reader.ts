@@ -75,6 +75,19 @@ export function turn(step: 1 | -1) {
   if (turner && target >= 0 && target < originals.length) goTo(target);
 }
 
+/* Cópias da dupla aberta, para o livro fechar com ela. null no texto corrido. */
+export function openPages() {
+  if (!turner) return null;
+  const { width, height } = spread();
+  const copy = (n: number) => {
+    const sheet = originals[n]!.cloneNode(true) as HTMLElement;
+    sheet.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    sheet.style.clipPath = deckle(n, width, height);
+    return sheet;
+  };
+  return { left: copy(page), right: copy(page + 1) };
+}
+
 export function clear() {
   turner?.destroy();
   turner = null;

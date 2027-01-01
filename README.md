@@ -27,7 +27,7 @@ src/
     scene/       a mesa, a vela e os objetos
     book/        capa, livro aberto e versão rápida
     content/     as peças usadas dentro das páginas
-  book/          o comportamento: abertura, virada, navegação e medidas
+  book/          o comportamento: abertura, fechamento, virada, navegação e medidas
   styles/        um arquivo por parte da página
   config/        nome, contatos e currículo
   assets/        texturas e desenhos
