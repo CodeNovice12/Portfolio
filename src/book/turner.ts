@@ -63,12 +63,6 @@ export function createTurner(options: TurnerOptions): Turner {
     sheets.forEach((sheet, i) => { sheet.hidden = i !== left && i !== right; });
   }
 
-  function blank(side: 'left' | 'right') {
-    const sheet = document.createElement('article');
-    sheet.className = `sheet sheet--${side}`;
-    return sheet;
-  }
-
   const inRange = (left: number) => left >= 0 && left < sheets.length;
 
   /* Levanta as folhas entre a dupla atual e a de destino. */
@@ -77,13 +71,12 @@ export function createTurner(options: TurnerOptions): Turner {
     const lower = Math.min(current, target);
     const upper = Math.max(current, target);
     const direction = target > current ? 'forward' : 'backward';
-    // da folha de cima do lado direito para a de baixo
-    const leaves = Array.from({ length: count }, (_, i) => new Leaf({
-      front: i === 0 ? sheets[lower + 1]! : blank('right'),
-      back: i === count - 1 ? sheets[upper]! : blank('left'),
-      width,
-      height,
-    }));
+    // Num salto longo viram só algumas das folhas do caminho, da primeira à última.
+    const skipped = (upper - lower) / 2 - 1;
+    const leaves = Array.from({ length: count }, (_, i) => {
+      const first = lower + 2 * Math.round((i * skipped) / Math.max(1, count - 1));
+      return new Leaf({ front: sheets[first + 1]!, back: sheets[first + 2]!, width, height });
+    });
     host.classList.add('is-turning');
     stack.replaceChildren(...leaves.map(leaf => leaf.element));
     turn = { target, direction, leaves, progress: leaves.map(() => 0) };

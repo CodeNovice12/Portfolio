@@ -76,3 +76,26 @@ test('fechar o livro com a folha na mão não quebra', async ({ page }) => {
   await book.open();
   await book.expectSpread(1);
 });
+
+test('pular capítulos vira folhas escritas, na ordem do livro', async ({ page }) => {
+  const book = new Book(page);
+  await book.goto();
+  await book.open();
+  // a primeira tira de cada folha tem a página inteira da frente e do verso
+  const folios = () => page.locator('.leaf').evaluateAll(leaves => leaves.map(leaf =>
+    [...leaf.firstElementChild!.querySelectorAll('.folio')].map(folio => Number(folio.textContent))));
+  const jump = async (tab: number) => {
+    await page.locator('#readerTabs button').nth(tab).click();
+    return folios();
+  };
+  const check = (turning: number[][]) => {
+    expect(turning).toHaveLength(3);
+    turning.forEach(([front, back]) => expect(back).toBe(front! + 1));
+    const fronts = turning.map(([front]) => front!);
+    expect(fronts).toEqual([...new Set(fronts)].sort((a, b) => a - b));
+    expect(fronts[0]).toBeLessThanOrEqual(4);
+  };
+  check(await jump(6));
+  await expect(page.locator('.leaf')).toHaveCount(0);
+  check(await jump(0));
+});
