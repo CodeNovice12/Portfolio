@@ -1,5 +1,5 @@
 ---
-missao: XI
+missao: X
 titulo: O Radar de Carteira
 ficha:
   Estado: Em desenvolvimento
