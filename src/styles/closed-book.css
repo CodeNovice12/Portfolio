@@ -45,6 +45,9 @@
   box-shadow: 0 0 5px #3a1c0866;
   transition: transform .8s cubic-bezier(.45, .05, .4, 1);
   visibility: hidden;
+  /* cada folha na sua altura: a primeira fica em cima à direita e embaixo à esquerda */
+  --z: calc(.3px + .6px * (3 - var(--i)));
+  transform: rotateY(0deg) translateZ(var(--z));
 }
 .tome-cover { inset: 0; transform-style: preserve-3d; transition: transform 1.05s cubic-bezier(.55, .05, .35, 1); }
 .tome-front, .tome-inside { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 5px 8px 8px 5px; }
@@ -85,11 +88,41 @@
 .is-opening { position: fixed; inset: 0; }
 .is-opening .landing-actions { opacity: 0; pointer-events: none; }
 .is-opening .tome { transform: translate(var(--dx), var(--dy)) scale(var(--sx), var(--sy)); }
-.is-opening .tome-cover { transform: rotateY(-180deg); }
-.is-opening .tome-leaf { visibility: visible; transform: rotateY(-179.5deg); transition-delay: calc(.4s + .18s * var(--i)); }
+.is-opening .tome-cover { transform: rotateY(-180deg) translateZ(3px) scale(1.035); } /* o couro passa um pouco das folhas */
+.is-opening .tome-leaf { visibility: visible; transform: rotateY(-179.5deg) translateZ(var(--z)); transition-delay: calc(.4s + .18s * var(--i)); }
 .tome-back  { transform: translateZ(-3px); }
-.tome-cover { transform: translateZ(3px); }
-/* a luz e a poeira param durante a abertura, para sobrar fôlego para as folhas */
+/* as mesmas funções da capa aberta: sem isso o navegador gira a capa por trás do livro */
+.tome-cover { transform: rotateY(0deg) translateZ(3px) scale(1); }
+
+/* --- Fechamento: as folhas voltam, a capa cai por cima e o livro encolhe até o centro --- */
+.is-closing .tome-leaf {
+  visibility: visible;
+  transition-duration: .75s;
+  transition-delay: calc(.12s * (3 - var(--i)));
+}
+.is-closing .tome-cover { transition-delay: .45s; }
+.is-closing .tome { transition-duration: 1.25s; transition-delay: .4s; }
+.is-closing .landing-actions { transition-delay: 1.3s; }
+/* A dupla que estava aberta. O livro está esticado (--sx, --sy); a página desfaz isso. */
+.tome .tome-page {
+  left: 0; top: 0;
+  width: var(--folha); height: var(--altura);
+  padding: 0;
+  overflow: visible;
+  animation: none;
+  transform-origin: 0 0;
+  transform: translateZ(.1px) scale(calc(1 / var(--sx)), calc(1 / var(--sy)));
+}
+.tome .tome-page--left { /* verso da folha de cima: gira com ela. Dentro dela, o Chrome deixava pedaços sem desenhar */
+  --verso: translateX(calc(100% / var(--sx))) rotateY(180deg) translateZ(1px) scale(calc(1 / var(--sx)), calc(1 / var(--sy)));
+  transform: rotateY(0deg) var(--verso);
+  transition: transform .75s cubic-bezier(.45, .05, .4, 1);
+  backface-visibility: hidden;
+}
+.is-opening .tome .tome-page--left { transform: rotateY(-179.5deg) var(--verso); }
+.tome-page .sheet { width: 100%; height: 100%; }
+
+/* a luz e a poeira param durante a abertura e o fechamento, para sobrar fôlego para as folhas */
 .is-turning .candle-light, .is-turning .dust i { animation-play-state: paused; }
 .is-still, .is-still * { transition: none !important; }
 

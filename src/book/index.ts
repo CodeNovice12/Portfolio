@@ -2,7 +2,7 @@
 import { byId } from './dom';
 import { raiseDust } from './dust';
 import { isAnimated, layoutKey } from './measures';
-import { cancelOpening, hideCover, playOpening, showCover } from './opening';
+import { cancelOpening, hideCover, playClosing, playOpening, showCover } from './opening';
 import './quick-version';
 import * as reader from './reader';
 
@@ -22,12 +22,14 @@ function open() {
     return;
   }
   phase = 'opening';
+  putAway(); // se o livro ainda estava fechando
   playOpening(() => read(true));
   document.body.classList.add('is-reading');
 }
 
 function read(animated: boolean, page = 0) {
   phase = 'reading';
+  section.classList.remove('is-leaving');
   document.body.classList.add('is-reading');
   layout = layoutKey();
   section.hidden = false;
@@ -36,17 +38,30 @@ function read(animated: boolean, page = 0) {
   hideCover(animated);
 }
 
+/* Tira o livro aberto da mesa. */
+function putAway() {
+  reader.clear();
+  section.hidden = true;
+  section.classList.remove('is-leaving');
+}
+
 function close() {
   if (phase === 'closed') return;
   const wasReading = phase === 'reading';
   phase = 'closed';
   cancelOpening();
   if (location.hash) history.replaceState(null, '', location.pathname);
-  reader.clear();
-  section.hidden = true;
-  document.body.classList.remove('is-reading');
   window.scrollTo(0, 0);
-  showCover(wasReading && isAnimated());
+  const clearTable = () => document.body.classList.remove('is-reading');
+  const pages = wasReading && isAnimated() ? reader.openPages() : null;
+  if (pages) {
+    section.classList.add('is-leaving');
+    playClosing({ pages, onHandOver: putAway, onCandle: clearTable });
+  } else {
+    putAway();
+    clearTable();
+    showCover();
+  }
   openBtn.focus();
 }
 

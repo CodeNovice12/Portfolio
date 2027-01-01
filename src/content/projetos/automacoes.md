@@ -1,5 +1,5 @@
 ---
-missao: XIV
+missao: XIII
 titulo: O Grimório das Automações
 ficha:
   Estado: Primeiras páginas

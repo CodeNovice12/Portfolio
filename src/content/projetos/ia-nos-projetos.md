@@ -1,5 +1,5 @@
 ---
-missao: XIII
+missao: XII
 titulo: As Crônicas Artificiais
 ficha:
   Estado: Em curso
